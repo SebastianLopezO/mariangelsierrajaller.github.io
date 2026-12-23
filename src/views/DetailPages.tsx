@@ -29,28 +29,28 @@ export const DetailIndexView: Component<{ collection: DetailCollection }> = (pro
   const ui = () => getDetailUiCopy(lang());
 
   return (
-    <div class="mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20">
+    <div class="container-page pt-[calc(var(--header-height)+2rem)] pb-16 sm:pt-[calc(var(--header-height)+3rem)] sm:pb-24">
       <a
         href={withRoleQuery(buildHomePath(lang(), role()), undefined, locked())}
-        class="inline-flex min-h-[36px] items-center gap-2 py-1.5 font-mono text-xs text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]"
+        class="inline-flex min-h-11 items-center gap-2 font-mono text-xs text-fg-muted transition-colors hover:text-fg"
       >
         <ArrowLeftIcon size={14} />
         <span>{ui().backToPortfolio}</span>
       </a>
 
-      <header class="mt-6 max-w-3xl">
-        <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-accent)]">
+      <header class="section-enter mt-4 max-w-3xl">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-fg-subtle">
           {indexCopy().eyebrow}
         </p>
-        <h1 class="mt-2 font-display text-4xl text-[var(--color-fg)] sm:text-5xl">
+        <h1 class="mt-2 text-display text-fg">
           {indexCopy().title}
         </h1>
-        <p class="mt-3 text-base leading-relaxed text-[var(--color-fg-muted)]">
+        <p class="mt-3 text-base leading-relaxed text-fg-muted sm:text-lg">
           {indexCopy().subtitle}
         </p>
       </header>
 
-      <div class={`mt-10 grid gap-6 ${items().length === 7 ? "md:grid-cols-12" : "md:grid-cols-2"}`}>
+      <div class={`enter-each mt-10 grid gap-6 ${items().length === 7 ? "md:grid-cols-12" : "md:grid-cols-2"}`}>
         <For each={items()}>
           {(item, idx) => {
             const spanClass = () => {
@@ -60,7 +60,7 @@ export const DetailIndexView: Component<{ collection: DetailCollection }> = (pro
             };
             return (
               <article
-                class={`flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 hover-glow ${spanClass()}`}
+                class={`record-card flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 ${spanClass()}`}
               >
                 <div>
                   <p class="font-mono text-xs text-[var(--color-accent)]">{item.eyebrow}</p>
@@ -117,39 +117,39 @@ export const DetailItemView: Component<{
   };
 
   return (
-    <article class="mx-auto max-w-5xl px-5 py-14 sm:px-6 sm:py-20">
-      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--color-primary)]">
+    <article class="mx-auto max-w-5xl px-5 pt-[calc(var(--header-height)+2rem)] pb-16 sm:px-6 sm:pt-[calc(var(--header-height)+3rem)] sm:pb-24">
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-fg-muted">
         <a
           href={withRoleQuery(buildHomePath(lang(), role()), undefined, locked())}
-          class="inline-flex min-h-[36px] items-center gap-1.5 py-1.5 hover:text-[var(--color-primary-hover)]"
+          class="inline-flex min-h-11 items-center gap-1.5 transition-colors hover:text-fg"
         >
           <ArrowLeftIcon size={14} />
           <span>{ui().backToPortfolio}</span>
         </a>
-        <span class="text-[var(--color-border-strong)]">/</span>
+        <span class="text-border-strong">/</span>
         <a
           href={buildDetailIndexPath(lang(), props.collection, role(), locked())}
-          class="inline-flex min-h-[36px] items-center py-1.5 hover:text-[var(--color-primary-hover)]"
+          class="inline-flex min-h-11 items-center transition-colors hover:text-fg"
         >
           {ui().backToCollection}
         </a>
       </div>
 
-      <header class="mt-8 space-y-4">
-        <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-accent)]">
+      <header class="section-enter mt-6 space-y-4">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-fg-subtle">
           {item().eyebrow}
         </p>
-        <h1 class="font-display text-3xl leading-tight text-[var(--color-fg)] sm:text-5xl">
+        <h1 class="text-display text-fg">
           {item().title}
         </h1>
-        <p class="text-lg text-[var(--color-primary)]">{item().subtitle}</p>
+        <p class="text-lg text-accent">{item().subtitle}</p>
 
         <div class="grid gap-3 pt-2 sm:grid-cols-3">
           <For each={item().meta}>
             {(m) => (
-              <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-                <p class="font-mono text-[11px] uppercase text-[var(--color-accent)]">{m.label}</p>
-                <p class="mt-1 text-sm font-medium text-[var(--color-fg)]">{m.value}</p>
+              <div class="rounded-2xl border border-border bg-surface p-4">
+                <p class="font-mono text-xs uppercase text-fg-subtle">{m.label}</p>
+                <p class="mt-1 text-sm font-medium text-fg">{m.value}</p>
               </div>
             )}
           </For>
@@ -157,17 +157,17 @@ export const DetailItemView: Component<{
       </header>
 
       <div class="mt-10 space-y-10">
-        <div class="space-y-4 text-base leading-relaxed text-[var(--color-fg-muted)]">
+        <div class="space-y-4 text-base leading-relaxed text-fg-muted">
           <For each={item().overview}>{(p) => <p>{p}</p>}</For>
         </div>
 
-        <section class="border-t border-[var(--color-border)] pt-8">
-          <h2 class="font-display text-2xl text-[var(--color-fg)]">{item().keyPointsTitle}</h2>
-          <ul class="mt-4 space-y-3 text-sm leading-relaxed text-[var(--color-fg-muted)]">
+        <section class="border-t border-border pt-8">
+          <h2 class="font-display text-2xl text-fg">{item().keyPointsTitle}</h2>
+          <ul class="mt-4 space-y-3 text-sm leading-relaxed text-fg-muted">
             <For each={item().keyPoints}>
               {(kp) => (
                 <li class="flex items-start gap-2.5">
-                  <CheckIcon size={16} class="mt-0.5 shrink-0 text-[var(--color-success)]" />
+                  <CheckIcon size={16} class="mt-0.5 shrink-0 text-success" />
                   <span>{kp}</span>
                 </li>
               )}
@@ -175,14 +175,14 @@ export const DetailItemView: Component<{
           </ul>
         </section>
 
-        <section class="border-t border-[var(--color-border)] pt-8">
-          <h2 class="font-display text-2xl text-[var(--color-fg)]">{item().outcomesTitle}</h2>
+        <section class="border-t border-border pt-8">
+          <h2 class="font-display text-2xl text-fg">{item().outcomesTitle}</h2>
           <div class="mt-4 grid gap-4 sm:grid-cols-3">
             <For each={item().outcomes}>
               {(out) => (
-                <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-                  <p class="font-display text-2xl text-[var(--color-primary)]">{out.metric}</p>
-                  <p class="mt-1 text-xs leading-relaxed text-[var(--color-fg-muted)]">
+                <div class="rounded-2xl border border-border bg-surface p-5">
+                  <p class="font-display text-2xl text-primary tabular-nums">{out.metric}</p>
+                  <p class="mt-1 text-xs leading-relaxed text-fg-muted">
                     {out.label}
                   </p>
                 </div>
@@ -191,8 +191,8 @@ export const DetailItemView: Component<{
           </div>
         </section>
 
-        <section class="border-t border-[var(--color-border)] pt-8">
-          <h2 class="font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]">
+        <section class="border-t border-border pt-8">
+          <h2 class="font-mono text-xs uppercase tracking-wider text-fg-subtle">
             {ui().toolsLabel}
           </h2>
           <div class="mt-3">
@@ -201,8 +201,8 @@ export const DetailItemView: Component<{
         </section>
 
         <Show when={item().relatedProjects.length > 0}>
-          <section class="border-t border-[var(--color-border)] pt-8">
-            <h2 class="font-display text-2xl text-[var(--color-fg)]">
+          <section class="border-t border-border pt-8">
+            <h2 class="font-display text-2xl text-fg">
               {ui().relatedProjectsTitle}
             </h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -213,15 +213,15 @@ export const DetailItemView: Component<{
                   return (
                     <a
                       href={buildProjectPath(lang(), pShared.slug, role(), locked())}
-                      class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover-glow"
+                      class="record-card rounded-2xl border border-border bg-surface p-5"
                     >
-                      <p class="font-mono text-xs text-[var(--color-accent)]">
+                      <p class="font-mono text-xs text-accent">
                         {pSummary.category}
                       </p>
-                      <p class="mt-1 font-display text-xl text-[var(--color-fg)]">
+                      <p class="mt-1 font-display text-xl text-fg">
                         {pSummary.title}
                       </p>
-                      <p class="mt-2 inline-flex items-center gap-1 font-mono text-xs text-[var(--color-primary)]">
+                      <p class="mt-2 inline-flex items-center gap-1 font-mono text-xs text-fg-muted">
                         <span>{ui().viewProjectLabel}</span>
                         <ArrowRightIcon size={12} />
                       </p>
@@ -236,21 +236,21 @@ export const DetailItemView: Component<{
 
       <nav
         aria-label="Entry navigation"
-        class="mt-14 grid gap-4 border-t border-[var(--color-border)] pt-8 sm:grid-cols-2"
+        class="mt-14 grid gap-4 border-t border-border pt-8 sm:grid-cols-2"
       >
         <a
           href={buildDetailItemPath(lang(), props.collection, prevItem().slug, role(), locked())}
-          class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover-glow"
+          class="record-card rounded-2xl border border-border bg-surface p-5"
         >
-          <p class="font-mono text-xs text-[var(--color-accent)]">{ui().previousLabel}</p>
-          <p class="mt-1 font-display text-lg text-[var(--color-fg)]">{prevItem().title}</p>
+          <p class="font-mono text-xs text-fg-subtle">{ui().previousLabel}</p>
+          <p class="mt-1 font-display text-lg text-fg">{prevItem().title}</p>
         </a>
         <a
           href={buildDetailItemPath(lang(), props.collection, nextItem().slug, role(), locked())}
-          class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:text-right hover-glow"
+          class="record-card rounded-2xl border border-border bg-surface p-5 sm:text-right"
         >
-          <p class="font-mono text-xs text-[var(--color-accent)]">{ui().nextLabel}</p>
-          <p class="mt-1 font-display text-lg text-[var(--color-fg)]">{nextItem().title}</p>
+          <p class="font-mono text-xs text-fg-subtle">{ui().nextLabel}</p>
+          <p class="mt-1 font-display text-lg text-fg">{nextItem().title}</p>
         </a>
       </nav>
     </article>

@@ -42,18 +42,18 @@ const CodeBlockCard: Component<{ title: string; language: string; snippet: strin
   };
 
   return (
-    <div class="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[#0b0e17]">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-2 font-mono text-xs text-[var(--color-accent)]">
+    <div class="overflow-hidden rounded-2xl border border-border bg-surface">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-raised px-4 py-2.5 font-mono text-xs text-fg">
         <span class="min-w-0 flex-1 break-words">{props.title}</span>
-        <div class="flex items-center gap-3 shrink-0">
-          <span class="text-[var(--color-fg-subtle)]">{props.language}</span>
+        <div class="flex shrink-0 items-center gap-3">
+          <span class="text-fg-subtle">{props.language}</span>
           <button
             type="button"
             onClick={() => void handleCopy()}
-            class="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1 text-[11px] text-[var(--color-fg-muted)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-fg)]"
+            class="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-border-strong bg-bg px-3 py-1 text-xs text-fg-muted transition-colors hover:border-primary hover:text-fg"
           >
             <Show when={copied()} fallback={<CopyIcon size={12} />}>
-              <CheckIcon size={12} class="text-[var(--color-success)]" />
+              <CheckIcon size={12} class="text-success" />
             </Show>
             <span>
               {copied()
@@ -67,7 +67,7 @@ const CodeBlockCard: Component<{ title: string; language: string; snippet: strin
           </button>
         </div>
       </div>
-      <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[var(--color-fg-muted)]">
+      <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-fg-muted">
         <code>{props.snippet}</code>
       </pre>
     </div>
@@ -204,28 +204,28 @@ export const ProjectsIndexView: Component = () => {
   };
 
   return (
-    <div class="mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20">
+    <div class="container-page pt-[calc(var(--header-height)+2rem)] pb-16 sm:pt-[calc(var(--header-height)+3rem)] sm:pb-24">
       <a
         href={withRoleQuery(buildHomePath(lang(), role()), undefined, locked())}
-        class="inline-flex min-h-[36px] items-center gap-2 py-1.5 font-mono text-xs text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]"
+        class="inline-flex min-h-11 items-center gap-2 font-mono text-xs text-fg-muted transition-colors hover:text-fg"
       >
         <ArrowLeftIcon size={14} />
         <span>{linksCopy().backToPortfolio}</span>
       </a>
 
-      <header class="mt-6 max-w-3xl">
-        <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-accent)]">
+      <header class="section-enter mt-4 max-w-3xl">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-fg-subtle">
           {projCopy().eyebrow}
         </p>
-        <h1 class="mt-2 font-display text-4xl text-[var(--color-fg)] sm:text-5xl">
+        <h1 class="mt-2 text-display text-fg">
           {linksCopy().projectsIndexTitle}
         </h1>
-        <p class="mt-3 text-base leading-relaxed text-[var(--color-fg-muted)]">
+        <p class="mt-3 text-base leading-relaxed text-fg-muted sm:text-lg">
           {linksCopy().projectsIndexSubtitle}
         </p>
       </header>
 
-      <div class="mt-8 inline-flex flex-wrap gap-1.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1 text-xs sm:rounded-full">
+      <div class="mt-8 flex flex-wrap gap-2">
         <For
           each={[
             { id: "all" as const, label: projCopy().filterAllLabel },
@@ -238,10 +238,10 @@ export const ProjectsIndexView: Component = () => {
               type="button"
               aria-pressed={filter() === tab.id}
               onClick={() => setFilter(tab.id)}
-              class={`min-h-[36px] whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium transition ${
+              class={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
                 filter() === tab.id
-                  ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                  : "text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]"
+                  ? "bg-primary text-on-primary"
+                  : "bg-surface-raised text-fg-muted hover:text-fg"
               }`}
             >
               {tab.label}
@@ -251,7 +251,7 @@ export const ProjectsIndexView: Component = () => {
       </div>
 
       <div
-        class={`mt-10 grid gap-6 md:grid-cols-2 ${
+        class={`enter-each mt-10 grid gap-6 md:grid-cols-2 ${
           filtered().length === 4
             ? ""
             : filtered().length === 5
@@ -269,7 +269,7 @@ export const ProjectsIndexView: Component = () => {
             };
             return (
               <article
-                class={`flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 hover-glow ${spanClass()}`}
+                class={`record-card flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 ${spanClass()}`}
               >
                 <div>
                   <span class="rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--color-accent)]">
@@ -422,40 +422,40 @@ export const ProjectDetailView: Component<{ projectId: ProjectId }> = (props) =>
   const nextId = () => PROJECT_ORDER[(idx() + 1) % PROJECT_ORDER.length];
 
   return (
-    <article class="mx-auto max-w-5xl px-5 py-14 sm:px-6 sm:py-20">
-      <div class="flex flex-wrap items-center gap-4 font-mono text-xs text-[var(--color-primary)]">
+    <article class="mx-auto max-w-5xl px-5 pt-[calc(var(--header-height)+2rem)] pb-16 sm:px-6 sm:pt-[calc(var(--header-height)+3rem)] sm:pb-24">
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-fg-muted">
         <a
           href={withRoleQuery(buildHomePath(lang(), role()), undefined, locked())}
-          class="inline-flex min-h-[36px] items-center gap-1.5 py-1.5 hover:text-[var(--color-primary-hover)]"
+          class="inline-flex min-h-11 items-center gap-1.5 transition-colors hover:text-fg"
         >
           <ArrowLeftIcon size={14} />
           <span>{linksCopy().backToPortfolio}</span>
         </a>
-        <span class="text-[var(--color-border-strong)]">/</span>
+        <span class="text-border-strong">/</span>
         <a
           href={buildProjectsIndexPath(lang(), role(), locked())}
-          class="inline-flex min-h-[36px] items-center py-1.5 hover:text-[var(--color-primary-hover)]"
+          class="inline-flex min-h-11 items-center transition-colors hover:text-fg"
         >
           {linksCopy().backToProjects}
         </a>
       </div>
 
-      <header class="mt-8 space-y-4">
+      <header class="section-enter mt-6 space-y-4">
         <div class="flex flex-wrap items-center gap-3">
-          <span class="rounded-full bg-[var(--color-primary-soft)] px-3 py-1 font-mono text-xs text-[var(--color-accent)]">
+          <span class="rounded-full bg-surface-raised px-3 py-1 font-mono text-xs text-fg-muted">
             {shared().kind === "case-study"
               ? linksCopy().caseStudyBadge
               : linksCopy().projectPageBadge}
           </span>
-          <span class="font-mono text-xs text-[var(--color-fg-subtle)]">
+          <span class="font-mono text-xs text-fg-subtle">
             {linksCopy().periodLabel}: {getProjectPeriod(props.projectId, lang())}
           </span>
         </div>
 
-        <h1 class="font-display text-3xl leading-tight text-[var(--color-fg)] sm:text-5xl">
+        <h1 class="text-display text-fg">
           {entry().title}
         </h1>
-        <p class="text-lg text-[var(--color-fg-muted)]">{entry().subtitle}</p>
+        <p class="text-lg text-fg-muted">{entry().subtitle}</p>
         <TechList items={getProjectStack(props.projectId, lang())} />
       </header>
 
@@ -470,23 +470,23 @@ export const ProjectDetailView: Component<{ projectId: ProjectId }> = (props) =>
 
       <nav
         aria-label="Project navigation"
-        class="mt-14 grid gap-4 border-t border-[var(--color-border)] pt-8 sm:grid-cols-2"
+        class="mt-14 grid gap-4 border-t border-border pt-8 sm:grid-cols-2"
       >
         <a
           href={buildProjectPath(lang(), PROJECTS_SHARED[prevId()].slug, role(), locked())}
-          class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover-glow"
+          class="record-card rounded-2xl border border-border bg-surface p-5"
         >
-          <p class="font-mono text-xs text-[var(--color-accent)]">{linksCopy().previousLabel}</p>
-          <p class="mt-1 font-display text-lg text-[var(--color-fg)]">
+          <p class="font-mono text-xs text-fg-subtle">{linksCopy().previousLabel}</p>
+          <p class="mt-1 font-display text-lg text-fg">
             {getProjectSummary(lang(), prevId()).title}
           </p>
         </a>
         <a
           href={buildProjectPath(lang(), PROJECTS_SHARED[nextId()].slug, role(), locked())}
-          class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:text-right hover-glow"
+          class="record-card rounded-2xl border border-border bg-surface p-5 sm:text-right"
         >
-          <p class="font-mono text-xs text-[var(--color-accent)]">{linksCopy().nextLabel}</p>
-          <p class="mt-1 font-display text-lg text-[var(--color-fg)]">
+          <p class="font-mono text-xs text-fg-subtle">{linksCopy().nextLabel}</p>
+          <p class="mt-1 font-display text-lg text-fg">
             {getProjectSummary(lang(), nextId()).title}
           </p>
         </a>

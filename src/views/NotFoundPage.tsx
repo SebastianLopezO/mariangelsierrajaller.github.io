@@ -26,27 +26,25 @@ export const NotFoundPage: Component = () => {
         };
 
   return (
-    <section class="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-5 py-20 text-center">
-      <p class="font-mono text-xs uppercase tracking-[0.22em] text-[var(--color-accent)]">
+    <section class="container-page flex min-h-[75dvh] max-w-2xl flex-col items-center justify-center pt-[calc(var(--header-height)+3rem)] pb-20 text-center">
+      <p class="font-mono text-xs uppercase tracking-[0.22em] text-accent">
         HTTP {copy().code}
       </p>
-      <h1 class="mt-3 font-display text-4xl text-[var(--color-fg)] sm:text-5xl">
-        {copy().title}
-      </h1>
-      <p class="mt-4 text-base leading-relaxed text-[var(--color-fg-muted)]">
+      <h1 class="mt-3 text-display text-fg">{copy().title}</h1>
+      <p class="mt-4 text-base leading-relaxed text-fg-muted">
         {copy().description}
       </p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a
           href={buildHomePath("es", "general")}
-          class="inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-hover)]"
+          class="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
         >
           <ArrowLeftIcon size={15} />
           <span>{copy().esCta}</span>
         </a>
         <a
           href={buildHomePath("en", "general")}
-          class="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-6 py-3 text-sm font-medium text-[var(--color-fg)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          class="inline-flex h-12 items-center gap-2 rounded-full border border-border-strong px-6 text-sm font-semibold text-fg transition-colors hover:bg-surface-raised"
         >
           <span>{copy().enCta}</span>
         </a>
