@@ -86,13 +86,17 @@ const CaseStudyBlockView: Component<{ block: CaseStudyBlock }> = (props) => (
 
     <Match when={props.block.type === "metrics" ? props.block : null}>
       {(b) => (
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div
+          class={`grid gap-4 ${
+            b().items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"
+          }`}
+        >
           <For each={b().items}>
             {(m) => (
-              <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-                <p class="font-display text-3xl text-[var(--color-primary)]">{m.value}</p>
-                <p class="mt-1 text-sm font-semibold text-[var(--color-fg)]">{m.label}</p>
-                <p class="mt-1 text-xs text-[var(--color-fg-muted)]">{m.detail}</p>
+              <div class="rounded-2xl border border-border bg-surface p-5">
+                <p class="font-display text-3xl text-primary tabular-nums">{m.value}</p>
+                <p class="mt-1 text-sm font-semibold text-fg">{m.label}</p>
+                <p class="mt-1 text-xs text-fg-muted">{m.detail}</p>
               </div>
             )}
           </For>
@@ -308,12 +312,16 @@ const CaseStudyDetail: Component<{ data: CaseStudyCopy }> = (props) => {
   const { lang } = useLanguage();
   return (
     <div class="space-y-12">
-      <div class="grid gap-4 sm:grid-cols-3">
+      <div
+        class={`grid gap-4 ${
+          props.data.heroMetrics.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"
+        }`}
+      >
         <For each={props.data.heroMetrics}>
           {(metric) => (
-            <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-              <p class="font-display text-3xl text-[var(--color-primary)]">{metric.value}</p>
-              <p class="mt-1 text-sm text-[var(--color-fg-muted)]">{metric.label}</p>
+            <div class="rounded-2xl border border-border bg-surface p-5">
+              <p class="font-display text-3xl text-primary tabular-nums">{metric.value}</p>
+              <p class="mt-1 text-sm text-fg-muted">{metric.label}</p>
             </div>
           )}
         </For>

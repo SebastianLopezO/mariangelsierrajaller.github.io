@@ -56,7 +56,7 @@ export const HeroSection: Component = () => {
       <div data-testid="hero-copy" class="container-page">
         <div class="flex flex-wrap items-center justify-between gap-4 pb-6 md:pb-8">
           <p class="font-mono text-xs tracking-wider text-fg-subtle">
-            {hero().badge} · {PROFILE.location.city}, {PROFILE.location.country}
+            {hero().badge}
           </p>
           <RoleSwitcher />
         </div>
