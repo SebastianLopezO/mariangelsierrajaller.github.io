@@ -1,30 +1,11 @@
 import { For, type Component } from "solid-js";
-import { SERVICE_IDS, type ServiceId } from "@/types/content";
+import { SERVICE_IDS } from "@/types/content";
+import { SERVICE_ART } from "@/content/shared/art";
 import { useLanguage } from "@/context/language";
+import { withBase } from "@/lib/base";
 import { Section } from "@/components/layout/Section";
 import { TechList } from "@/components/ui/TechList";
-import {
-  ArrowUpRightIcon,
-  BarChartIcon,
-  CheckIcon,
-  CpuIcon,
-  DatabaseIcon,
-  ShieldCheckIcon,
-} from "@/components/ui/icons";
-
-const SERVICE_ICONS: Record<ServiceId, Component<{ size?: number; class?: string }>> = {
-  erpOperations: DatabaseIcon,
-  financialControl: ShieldCheckIcon,
-  biDashboards: BarChartIcon,
-  processAutomation: CpuIcon,
-};
-
-const SERVICE_TILES: Record<ServiceId, string> = {
-  erpOperations: "sky",
-  financialControl: "mint",
-  biDashboards: "peach",
-  processAutomation: "lilac",
-};
+import { ArrowUpRightIcon, CheckIcon } from "@/components/ui/icons";
 
 const ordinal = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -101,24 +82,32 @@ export const ServicesSection: Component = () => {
         </For>
       </ol>
 
-      {/* Editorial Service Entries */}
+      {/* Editorial Service Entries with bespoke tactile illustrations */}
       <div class="enter-each grid gap-6 md:grid-cols-2">
         <For each={SERVICE_IDS}>
           {(svcId, idx) => {
             const item = () => svcCopy().items[svcId];
-            const Icon = SERVICE_ICONS[svcId];
+            const art = SERVICE_ART[svcId];
             return (
               <article class="service-entry record-card flex flex-col justify-between rounded-2xl border border-border bg-surface p-6">
                 <div>
                   <div class="flex items-start justify-between gap-4">
                     <span
                       aria-hidden="true"
-                      class="service-icon grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-fg"
+                      class="service-icon grid h-20 w-20 shrink-0 place-items-center rounded-2xl p-2"
                       style={{
-                        background: `var(--color-tile-${SERVICE_TILES[svcId]})`,
+                        background: `var(--color-tile-${art.tile})`,
                       }}
                     >
-                      <Icon size={26} />
+                      <img
+                        src={withBase(art.file)}
+                        alt=""
+                        width={80}
+                        height={80}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-contain"
+                      />
                     </span>
                     <span class="font-mono text-xs text-fg-subtle tabular-nums">
                       {ordinal(idx())}

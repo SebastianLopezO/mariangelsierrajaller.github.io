@@ -1,46 +1,20 @@
 import { createSignal, For, Show, type Component } from "solid-js";
-import type { ProjectId } from "@/types/content";
 import { useLanguage } from "@/context/language";
 import { useRole } from "@/context/role";
 import { getRoleConfig } from "@/content/roles";
 import { getProjectSummary } from "@/content/project-copy";
 import { getProjectPeriod } from "@/content/shared/projects";
+import { PROJECT_ART } from "@/content/shared/art";
+import { withBase } from "@/lib/base";
 import { orderedProjectsForRole } from "@/lib/role-view";
 import { buildProjectPath, buildProjectsIndexPath } from "@/lib/paths";
 import { Section } from "@/components/layout/Section";
 import { TechList } from "@/components/ui/TechList";
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  BarChartIcon,
-  CodeIcon,
-  CpuIcon,
-  DatabaseIcon,
-  LayersIcon,
-  ShieldCheckIcon,
-} from "@/components/ui/icons";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/ui/icons";
 
 type FilterMode = "all" | "admin" | "tech";
 
 const FILTER_MODES: readonly FilterMode[] = ["all", "admin", "tech"];
-
-const PROJECT_TILES: Record<ProjectId, string> = {
-  netsuiteEtlPipeline: "sky",
-  financialBiSuite: "mint",
-  procurementInventoryControl: "peach",
-  treasuryAuditAutomation: "lilac",
-  clinicalBioengineering: "rose",
-  academicEngineeringSuite: "sage",
-};
-
-const PROJECT_ICONS: Record<ProjectId, Component<{ size?: number; class?: string }>> = {
-  netsuiteEtlPipeline: DatabaseIcon,
-  financialBiSuite: BarChartIcon,
-  procurementInventoryControl: LayersIcon,
-  treasuryAuditAutomation: ShieldCheckIcon,
-  clinicalBioengineering: CpuIcon,
-  academicEngineeringSuite: CodeIcon,
-};
 
 export const ProjectsSection: Component = () => {
   const { lang, copy } = useLanguage();
@@ -96,7 +70,7 @@ export const ProjectsSection: Component = () => {
         data-testid="projects-featured"
         class="section-enter tile-surface relative overflow-clip rounded-2xl border border-border p-6 sm:p-8"
         style={{
-          background: `var(--color-tile-${PROJECT_TILES[featuredShared().id]})`,
+          background: `var(--color-tile-${PROJECT_ART[featuredShared().id].tile})`,
         }}
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -115,7 +89,7 @@ export const ProjectsSection: Component = () => {
           </span>
         </div>
 
-        <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_0.6fr] lg:items-center">
+        <div class="mt-6 grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
           <div>
             <h3 class="text-heading text-fg">
               {featuredSummary().title}
@@ -131,23 +105,37 @@ export const ProjectsSection: Component = () => {
             </div>
           </div>
 
-          <div class="flex flex-col justify-between gap-5 rounded-xl border border-border bg-bg/90 p-5 shadow-card">
-            <div>
-              <p data-count="true" class="font-display text-3xl text-fg tabular-nums sm:text-4xl">
-                {featuredSummary().impactMetric.value}
-              </p>
-              <p class="mt-1.5 text-xs leading-relaxed text-fg-muted">
-                {featuredSummary().impactMetric.label}
-              </p>
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-center rounded-xl bg-bg/35 p-4">
+              <img
+                src={withBase(PROJECT_ART[featuredShared().id].file)}
+                alt=""
+                width={280}
+                height={180}
+                loading="lazy"
+                decoding="async"
+                class="tile-illustration h-36 w-full max-w-[260px] object-contain sm:h-40"
+              />
             </div>
-            <a
-              href={buildProjectPath(lang(), featuredShared().slug, role(), locked())}
-              data-testid="projects-featured-cta"
-              class="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:translate-y-px"
-            >
-              <span>{projCopy().viewCaseLabel}</span>
-              <ArrowRightIcon size={16} />
-            </a>
+
+            <div class="flex flex-col justify-between gap-4 rounded-xl border border-border bg-bg/92 p-5 shadow-card">
+              <div>
+                <p data-count="true" class="font-display text-3xl text-fg tabular-nums sm:text-4xl">
+                  {featuredSummary().impactMetric.value}
+                </p>
+                <p class="mt-1 text-xs leading-relaxed text-fg-muted">
+                  {featuredSummary().impactMetric.label}
+                </p>
+              </div>
+              <a
+                href={buildProjectPath(lang(), featuredShared().slug, role(), locked())}
+                data-testid="projects-featured-cta"
+                class="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:translate-y-px"
+              >
+                <span>{projCopy().viewCaseLabel}</span>
+                <ArrowRightIcon size={16} />
+              </a>
+            </div>
           </div>
         </div>
       </article>
@@ -220,7 +208,7 @@ export const ProjectsSection: Component = () => {
           {(shared, idx) => {
             const summary = () => getProjectSummary(lang(), shared.id);
             const isFeatured = () => shared.id === featuredId();
-            const Icon = PROJECT_ICONS[shared.id];
+            const art = PROJECT_ART[shared.id];
             const spanClass = () => {
               if (filteredProjects().length !== 5) return "";
               if (idx() < 2) return "lg:col-span-3";
@@ -232,20 +220,30 @@ export const ProjectsSection: Component = () => {
               >
                 <div>
                   <div
-                    class="flex items-center justify-between gap-3 px-5 py-4"
+                    class="relative flex h-44 items-center justify-center overflow-clip px-5 pt-10 pb-4"
                     style={{
-                      background: `var(--color-tile-${PROJECT_TILES[shared.id]})`,
+                      background: `var(--color-tile-${art.tile})`,
                     }}
                   >
-                    <span class="inline-flex items-center gap-2 font-mono text-xs text-fg">
-                      <Icon size={16} class="tile-illustration shrink-0" />
-                      <span>{summary().category}</span>
-                    </span>
-                    <Show when={isFeatured()}>
-                      <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/85 px-2.5 py-0.5 font-mono text-xs text-fg-muted">
-                        {projCopy().featuredLabel}
+                    <img
+                      src={withBase(art.file)}
+                      alt=""
+                      width={240}
+                      height={152}
+                      loading="lazy"
+                      decoding="async"
+                      class="tile-illustration h-32 w-full max-w-[220px] object-contain"
+                    />
+                    <div class="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
+                      <span class="truncate rounded-full bg-bg/85 px-2.5 py-0.5 font-mono text-xs text-fg">
+                        {summary().category}
                       </span>
-                    </Show>
+                      <Show when={isFeatured()}>
+                        <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/90 px-2.5 py-0.5 font-mono text-xs font-medium text-accent">
+                          {projCopy().featuredLabel}
+                        </span>
+                      </Show>
+                    </div>
                   </div>
 
                   <div class="p-5 sm:p-6">

@@ -239,3 +239,17 @@ export const MoonIcon = (props: IconProps) => (
   </Svg>
 );
 
+export const PlayIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <polygon points="6 3 20 12 6 21 6 3" />
+  </Svg>
+);
+
+export const PauseIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <rect x="6" y="4" width="4" height="16" rx="1" />
+    <rect x="14" y="4" width="4" height="16" rx="1" />
+  </Svg>
+);
+
+

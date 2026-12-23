@@ -2,7 +2,9 @@ import { createSignal, For, Show, type Component } from "solid-js";
 import type { EducationId } from "@/types/content";
 import { useLanguage } from "@/context/language";
 import { useRole } from "@/context/role";
+import { EDUCATION_ART } from "@/content/shared/art";
 import { EDUCATION_ORDER, EDUCATION_SHARED } from "@/content/shared/education";
+import { withBase } from "@/lib/base";
 import { buildDetailIndexPath, buildDetailItemPath } from "@/lib/paths";
 import { Section } from "@/components/layout/Section";
 import { ArrowRightIcon, ArrowUpRightIcon, GraduationCapIcon } from "@/components/ui/icons";
@@ -15,16 +17,6 @@ const ENGINEERING_IDS = new Set<EducationId>([
   "sanJoseSystemsTech",
   "itmBiomedical",
 ]);
-
-const EDUCATION_TILES: Record<EducationId, string> = {
-  sanJoseSystems: "sky",
-  sanJoseIndustrial: "mint",
-  sanJoseSystemsTech: "lilac",
-  itmBiomedical: "rose",
-  itmAccountingTech: "peach",
-  senaSoftware: "sage",
-  inemComputerScience: "stone",
-};
 
 const ASCII_LINES = [
   "         _,,,_",
@@ -269,35 +261,50 @@ export const AboutSection: Component = () => {
                 return "md:col-span-6";
               };
 
+              const art = EDUCATION_ART[eduId];
+
               return (
                 <article
                   class={`record-card relative flex flex-col justify-between overflow-clip rounded-xl border border-border bg-surface ${spanClass()}`}
                 >
                   <div
-                    class="flex items-center justify-between gap-3 px-5 py-3"
+                    class="relative flex h-40 items-center justify-center overflow-clip px-5 pt-9 pb-3"
                     style={{
-                      background: `var(--color-tile-${EDUCATION_TILES[eduId]})`,
+                      background: `var(--color-tile-${art.tile})`,
                     }}
                   >
-                    <span class="font-mono text-xs text-fg">{shared.period}</span>
-                    <Show
-                      when={shared.inProgress}
-                      fallback={
-                        <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/80 px-2.5 py-0.5 font-mono text-xs text-success">
-                          {shared.endYear === 2026
-                            ? lang() === "es"
-                              ? "Titulada Sep 2026"
-                              : "Graduated Sep 2026"
-                            : lang() === "es"
-                              ? "Completado"
-                              : "Completed"}
-                        </span>
-                      }
-                    >
-                      <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/80 px-2.5 py-0.5 font-mono text-xs text-accent">
-                        {about().inProgressLabel}
+                    <img
+                      src={withBase(art.file)}
+                      alt=""
+                      width={136}
+                      height={136}
+                      loading="lazy"
+                      decoding="async"
+                      class="record-art h-28 w-28 shrink-0 object-contain"
+                    />
+                    <div class="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
+                      <span class="rounded-full bg-bg/85 px-2.5 py-0.5 font-mono text-xs text-fg">
+                        {shared.period}
                       </span>
-                    </Show>
+                      <Show
+                        when={shared.inProgress}
+                        fallback={
+                          <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/85 px-2.5 py-0.5 font-mono text-xs text-success">
+                            {shared.endYear === 2026
+                              ? lang() === "es"
+                                ? "Titulada Sep 2026"
+                                : "Graduated Sep 2026"
+                              : lang() === "es"
+                                ? "Completado"
+                                : "Completed"}
+                          </span>
+                        }
+                      >
+                        <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/85 px-2.5 py-0.5 font-mono text-xs text-accent">
+                          {about().inProgressLabel}
+                        </span>
+                      </Show>
+                    </div>
                   </div>
 
                   <div class="flex flex-1 flex-col p-5 md:p-6">

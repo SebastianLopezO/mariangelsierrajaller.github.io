@@ -15,6 +15,8 @@ import {
   isCaseStudyCopy,
 } from "@/content/project-copy";
 import { getProjectLinksCopy } from "@/content/project-links";
+import { PROJECT_ART } from "@/content/shared/art";
+import { withBase } from "@/lib/base";
 import {
   buildHomePath,
   buildProjectPath,
@@ -269,6 +271,7 @@ export const ProjectsIndexView: Component = () => {
         <For each={filtered()}>
           {(shared, idx) => {
             const summary = () => getProjectSummary(lang(), shared.id);
+            const art = PROJECT_ART[shared.id];
             const spanClass = () => {
               if (filtered().length !== 5) return "";
               if (idx() < 2) return "lg:col-span-3";
@@ -276,31 +279,57 @@ export const ProjectsIndexView: Component = () => {
             };
             return (
               <article
-                class={`record-card flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 ${spanClass()}`}
+                class={`record-card tile-surface relative flex flex-col justify-between overflow-clip rounded-2xl border border-border bg-surface ${spanClass()}`}
               >
                 <div>
-                  <span class="rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--color-accent)]">
-                    {shared.kind === "case-study"
-                      ? linksCopy().caseStudyBadge
-                      : linksCopy().projectPageBadge}
-                  </span>
-                  <h2 class="mt-4 font-display text-2xl text-[var(--color-fg)]">
-                    {summary().title}
-                  </h2>
-                  <p class="mt-2 text-sm leading-relaxed text-[var(--color-fg-muted)]">
-                    {summary().summary}
-                  </p>
+                  <div
+                    class="relative flex h-44 items-center justify-center overflow-clip px-5 pt-10 pb-4"
+                    style={{
+                      background: `var(--color-tile-${art.tile})`,
+                    }}
+                  >
+                    <img
+                      src={withBase(art.file)}
+                      alt=""
+                      width={240}
+                      height={152}
+                      loading="lazy"
+                      decoding="async"
+                      class="tile-illustration h-32 w-full max-w-[220px] object-contain"
+                    />
+                    <div class="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
+                      <span class="rounded-full bg-bg/85 px-2.5 py-0.5 font-mono text-[11px] text-accent">
+                        {shared.kind === "case-study"
+                          ? linksCopy().caseStudyBadge
+                          : linksCopy().projectPageBadge}
+                      </span>
+                      <span class="font-mono text-[11px] text-fg">
+                        {getProjectPeriod(shared.id, lang())}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="p-6">
+                    <h2 class="font-display text-2xl text-[var(--color-fg)]">
+                      <a
+                        href={buildProjectPath(lang(), shared.slug, role(), locked())}
+                        class="record-link"
+                      >
+                        {summary().title}
+                      </a>
+                    </h2>
+                    <p class="mt-2 text-sm leading-relaxed text-[var(--color-fg-muted)]">
+                      {summary().summary}
+                    </p>
+                  </div>
                 </div>
 
-                <div class="mt-6 space-y-4">
+                <div class="space-y-4 px-6 pb-6">
                   <TechList items={summary().tags} limit={5} />
-                  <a
-                    href={buildProjectPath(lang(), shared.slug, role(), locked())}
-                    class="inline-flex min-h-[36px] items-center gap-1.5 py-1.5 font-mono text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]"
-                  >
+                  <div class="flex items-center justify-between border-t border-border pt-3.5 text-sm font-semibold text-fg">
                     <span>{projCopy().viewCaseLabel}</span>
-                    <ArrowRightIcon size={13} />
-                  </a>
+                    <ArrowRightIcon size={15} class="record-arrow text-fg-muted" />
+                  </div>
                 </div>
               </article>
             );

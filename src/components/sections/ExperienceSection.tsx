@@ -1,12 +1,13 @@
 import { createSignal, For, Show, type Component } from "solid-js";
-import type { ExperienceId } from "@/types/content";
 import { useLanguage } from "@/context/language";
 import { useRole } from "@/context/role";
+import { EXPERIENCE_ART } from "@/content/shared/art";
 import {
   EXPERIENCE_ORDER,
   EXPERIENCE_SHARED,
   getExperienceStack,
 } from "@/content/shared/experience";
+import { withBase } from "@/lib/base";
 import { formatYmRange } from "@/lib/format";
 import { buildDetailIndexPath, buildDetailItemPath } from "@/lib/paths";
 import { Section } from "@/components/layout/Section";
@@ -17,11 +18,6 @@ import {
   BriefcaseIcon,
   ChevronDownIcon,
 } from "@/components/ui/icons";
-
-const EXPERIENCE_TILES: Record<ExperienceId, string> = {
-  aspaen: "sky",
-  aspaenInternship: "mint",
-};
 
 export const ExperienceSection: Component = () => {
   const { lang, copy } = useLanguage();
@@ -49,6 +45,7 @@ export const ExperienceSection: Component = () => {
         <For each={EXPERIENCE_ORDER}>
           {(expId) => {
             const shared = EXPERIENCE_SHARED[expId];
+            const art = EXPERIENCE_ART[expId];
             const item = () => expCopy().items[expId];
             const roleView = () => item().byRole[role()];
             const [expanded, setExpanded] = createSignal(true);
@@ -57,27 +54,38 @@ export const ExperienceSection: Component = () => {
               <article class="record-card flex flex-col justify-between overflow-clip rounded-xl border border-border bg-surface">
                 <div>
                   <div
-                    class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 md:px-6"
+                    class="relative flex h-44 items-start justify-center overflow-clip px-5"
                     style={{
-                      background: `var(--color-tile-${EXPERIENCE_TILES[expId]})`,
+                      background: `var(--color-tile-${art.tile})`,
                     }}
                   >
-                    <div class="inline-flex items-center gap-2 font-mono text-xs text-fg">
-                      <BriefcaseIcon size={14} class="shrink-0" />
-                      <span>
-                        {formatYmRange(
-                          shared.start,
-                          shared.end,
-                          lang(),
-                          expCopy().presentLabel,
-                        )}
+                    <img
+                      src={withBase(art.file)}
+                      alt=""
+                      width={180}
+                      height={180}
+                      loading="lazy"
+                      decoding="async"
+                      class="record-art record-art-hangs h-44 w-44 shrink-0 object-contain"
+                    />
+                    <div class="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 rounded-full bg-bg/85 px-2.5 py-1 font-mono text-xs text-fg">
+                        <BriefcaseIcon size={13} class="shrink-0" />
+                        <span>
+                          {formatYmRange(
+                            shared.start,
+                            shared.end,
+                            lang(),
+                            expCopy().presentLabel,
+                          )}
+                        </span>
                       </span>
+                      <Show when={shared.current}>
+                        <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/85 px-2.5 py-1 font-mono text-xs font-medium text-accent">
+                          {expCopy().currentBadge}
+                        </span>
+                      </Show>
                     </div>
-                    <Show when={shared.current}>
-                      <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/85 px-2.5 py-0.5 font-mono text-xs font-medium text-accent">
-                        {expCopy().currentBadge}
-                      </span>
-                    </Show>
                   </div>
 
                   <div class="p-5 md:p-6">
