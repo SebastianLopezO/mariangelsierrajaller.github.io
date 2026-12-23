@@ -1,19 +1,36 @@
-import { createSignal, For, onCleanup, onMount, Show, type Component } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onMount, Show, type Component } from "solid-js";
 import { useLanguage } from "@/context/language";
 import { useRole } from "@/context/role";
 import { useRouter } from "@/routes/router-context";
 import { orderedSectionsForRole } from "@/lib/role-view";
 import { buildHomePath, withRoleQuery } from "@/lib/paths";
+import { PROFILE } from "@/content/shared/profile";
 import { BotIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { ThemeToggle } from "./ThemeToggle";
+
+const SCROLLED_AT = 8;
 
 export const SiteHeader: Component = () => {
   const { lang, copy } = useLanguage();
   const { role, locked } = useRole();
   const { route } = useRouter();
   const [menuOpen, setMenuOpen] = createSignal(false);
+  const [scrolled, setScrolled] = createSignal(false);
   const [activeSection, setActiveSection] = createSignal<string>("");
   let menuButtonRef: HTMLButtonElement | undefined;
+  let menuPanelRef: HTMLDivElement | undefined;
+
+  createEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.toggleAttribute("data-menu-open", menuOpen());
+  });
+
+  onCleanup(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.removeAttribute("data-menu-open");
+    }
+  });
 
   onMount(() => {
     if (typeof window === "undefined") return;
@@ -24,6 +41,16 @@ export const SiteHeader: Component = () => {
     } else if (window.location.hash) {
       setActiveSection(window.location.hash.replace(/^#/, ""));
     }
+
+    let frame = 0;
+    const updateScroll = () => {
+      frame = 0;
+      setScrolled(window.scrollY > SCROLLED_AT);
+    };
+    const scheduleScroll = () => {
+      if (!frame) frame = requestAnimationFrame(updateScroll);
+    };
+    updateScroll();
 
     const onActiveSection = (e: Event) => {
       const custom = e as CustomEvent<string>;
@@ -39,15 +66,33 @@ export const SiteHeader: Component = () => {
       }
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (
+        menuOpen() &&
+        !menuPanelRef?.contains(target) &&
+        !menuButtonRef?.contains(target)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("scroll", scheduleScroll, { passive: true });
     window.addEventListener("portfolio:active-section", onActiveSection);
     window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+
     onCleanup(() => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleScroll);
       window.removeEventListener("portfolio:active-section", onActiveSection);
       window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
     });
   });
 
-  const primarySections = () => orderedSectionsForRole(role()).slice(0, 6);
+  const allSections = () => orderedSectionsForRole(role());
+  const primarySections = () => allSections().slice(0, 6);
   const isHome = () => route().kind === "home";
 
   const sectionHref = (sectionId: string) =>
@@ -58,6 +103,14 @@ export const SiteHeader: Component = () => {
   const homeHref = () =>
     withRoleQuery(buildHomePath(lang(), role()), undefined, locked());
 
+  const toggleMenu = () => {
+    const next = !menuOpen();
+    setMenuOpen(next);
+    if (next) {
+      queueMicrotask(() => menuPanelRef?.querySelector<HTMLElement>("a, button")?.focus());
+    }
+  };
+
   const openAssistant = () => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("portfolio:open-assistant"));
@@ -66,78 +119,68 @@ export const SiteHeader: Component = () => {
   };
 
   return (
-    <header class="sticky top-0 z-50 border-b border-[var(--color-border)] glass-header">
-      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+    <header
+      data-testid="site-header"
+      data-scrolled={scrolled() || undefined}
+      data-open={menuOpen() || undefined}
+      class="site-header fixed inset-x-0 top-0 z-50"
+    >
+      <span aria-hidden="true" class="header-backdrop" />
+
+      <div class="container-page relative flex h-(--header-height) items-center justify-between gap-3 sm:gap-6">
         <a
           href={homeHref()}
           aria-label={copy().ui.brandTitle}
-          class="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[var(--color-fg)] transition hover:text-[var(--color-primary)]"
+          data-testid="header-brand"
+          class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap font-display text-base leading-tight tracking-tight text-fg transition-colors hover:text-fg-muted sm:text-lg"
         >
-          <span class="grid h-9 w-9 shrink-0 place-items-center hex-frame bg-[var(--color-primary)] font-mono text-xs font-bold text-[var(--color-on-primary)]">
-            MS
-          </span>
-          <span class="hidden whitespace-nowrap font-display text-base sm:inline xl:text-lg">
-            Mariangel Sierra
-          </span>
+          {PROFILE.shortName}
         </a>
 
         <nav
           aria-label={copy().ui.navAriaLabel}
-          class="hidden min-w-0 items-center gap-1 lg:flex xl:gap-1.5"
+          data-testid="header-nav"
+          class="hidden min-w-0 flex-1 lg:block"
         >
-          <For each={primarySections()}>
-            {(secId) => {
-              const isActive = () => isHome() && activeSection() === secId;
-              return (
-                <a
-                  href={sectionHref(secId)}
-                  aria-current={isActive() ? "location" : undefined}
-                  class={`relative inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-medium uppercase tracking-[0.04em] transition xl:px-2.5 xl:text-xs xl:tracking-wider ${
-                    isActive()
-                      ? "bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
-                      : "text-[var(--color-fg-muted)] hover:text-[var(--color-primary)]"
-                  }`}
-                >
-                  {copy().ui.navItems[secId]}
-                </a>
-              );
-            }}
-          </For>
+          <ul class="flex flex-nowrap items-center justify-center gap-x-1">
+            <For each={primarySections()}>
+              {(secId) => {
+                const isActive = () => isHome() && activeSection() === secId;
+                return (
+                  <li class="shrink-0">
+                    <a
+                      href={sectionHref(secId)}
+                      aria-current={isActive() ? "location" : undefined}
+                      class={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 text-sm decoration-1 underline-offset-[0.35rem] transition-colors ${
+                        isActive()
+                          ? "text-fg underline"
+                          : "text-fg-muted hover:text-fg"
+                      }`}
+                    >
+                      {copy().ui.navItems[secId]}
+                    </a>
+                  </li>
+                );
+              }}
+            </For>
+          </ul>
         </nav>
 
-        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <LanguageSwitcher />
-          <button
-            type="button"
-            onClick={openAssistant}
-            title={
-              lang() === "es"
-                ? "Asistente del portafolio (Ctrl+K)"
-                : "Portfolio assistant (Ctrl+K)"
-            }
-            aria-label={lang() === "es" ? "Abrir asistente (Ctrl+K)" : "Open assistant (Ctrl+K)"}
-            class="requires-js hidden min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1.5 text-xs text-[var(--color-fg-muted)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] sm:inline-flex"
-          >
-            <BotIcon size={14} class="shrink-0 text-[var(--color-primary)]" />
-            <kbd class="hidden font-mono text-[10px] text-[var(--color-accent)] xl:inline">
-              Ctrl K
-            </kbd>
-          </button>
-          <a
-            href={sectionHref("contact")}
-            class="hidden min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-hover)] sm:inline-flex xl:px-4"
-          >
-            {copy().ui.navItems.contact}
-          </a>
-
+        <div
+          data-testid="header-controls"
+          class="header-controls flex shrink-0 items-center gap-1 rounded-full p-1"
+        >
+          <LanguageSwitcher class="header-language" />
+          <ThemeToggle />
           <button
             ref={menuButtonRef}
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
+            data-testid="header-menu-toggle"
+            onClick={toggleMenu}
             aria-expanded={menuOpen()}
             aria-controls="mobile-nav-drawer"
             aria-label={menuOpen() ? copy().ui.mobileMenuClose : copy().ui.mobileMenuOpen}
-            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg)] lg:hidden"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface text-fg transition-colors hover:border-primary hover:bg-surface-raised"
           >
             <Show when={menuOpen()} fallback={<MenuIcon size={18} />}>
               <CloseIcon size={18} />
@@ -148,48 +191,70 @@ export const SiteHeader: Component = () => {
 
       <Show when={menuOpen()}>
         <div
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+          class="fixed inset-0 -z-10 bg-bg/80"
+        />
+        <div
+          ref={menuPanelRef}
           id="mobile-nav-drawer"
-          class="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-4 sm:px-5 lg:hidden"
+          data-testid="site-menu"
+          class="site-menu appear overflow-y-auto"
         >
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--color-accent)]">
-              {copy().ui.navAriaLabel}
-            </span>
+          <nav aria-label={copy().ui.navAriaLabel}>
+            <ul class="grid gap-0.5">
+              <For each={allSections()}>
+                {(secId) => {
+                  const isActive = () => isHome() && activeSection() === secId;
+                  return (
+                    <li>
+                      <a
+                        href={sectionHref(secId)}
+                        onClick={() => setMenuOpen(false)}
+                        aria-current={isActive() ? "location" : undefined}
+                        class={`group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-surface-raised hover:text-fg ${
+                          isActive() ? "text-fg" : "text-fg-muted"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          class={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                            isActive() ? "bg-accent" : "bg-transparent"
+                          }`}
+                        />
+                        {copy().ui.navItems[secId]}
+                      </a>
+                    </li>
+                  );
+                }}
+              </For>
+            </ul>
+          </nav>
+
+          <div class="mt-2 space-y-2 border-t border-border px-2 pt-3 pb-1">
             <button
               type="button"
               onClick={openAssistant}
-              class="requires-js inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-xs text-[var(--color-fg)]"
+              class="requires-js flex min-h-11 w-full items-center justify-between rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-fg transition-colors hover:border-border-strong hover:bg-surface-raised"
             >
-              <BotIcon size={14} class="shrink-0 text-[var(--color-primary)]" />
-              <span>{lang() === "es" ? "Asistente Q&A" : "Q&A Assistant"}</span>
+              <span class="inline-flex items-center gap-2">
+                <BotIcon size={15} class="text-accent" />
+                <span>{lang() === "es" ? "Asistente Q&A" : "Q&A Assistant"}</span>
+              </span>
+              <kbd class="font-mono text-[11px] text-fg-subtle">Ctrl K</kbd>
             </button>
+            <div class="sm:hidden">
+              <LanguageSwitcher class="w-full justify-center" />
+            </div>
           </div>
-          <nav
-            aria-label={copy().ui.navAriaLabel}
-            class="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2"
-          >
-            <For each={orderedSectionsForRole(role())}>
-              {(secId) => {
-                const isActive = () => isHome() && activeSection() === secId;
-                return (
-                  <a
-                    href={sectionHref(secId)}
-                    onClick={() => setMenuOpen(false)}
-                    aria-current={isActive() ? "location" : undefined}
-                    class={`flex min-h-[44px] items-center rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${
-                      isActive()
-                        ? "border-[var(--color-primary)] bg-[var(--color-surface-raised)] text-[var(--color-fg)]"
-                        : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg)]"
-                    }`}
-                  >
-                    {copy().ui.navItems[secId]}
-                  </a>
-                );
-              }}
-            </For>
-          </nav>
         </div>
       </Show>
+
+      <span
+        aria-hidden="true"
+        data-testid="reading-progress"
+        class="reading-progress"
+      />
     </header>
   );
 };
