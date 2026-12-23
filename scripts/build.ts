@@ -58,6 +58,7 @@ async function main() {
   const buildDate = process.env.BUILD_DATE || new Date().toISOString().slice(0, 10);
 
   await viteBuild({
+    configFile: false,
     root: rootDir,
     logLevel: "warn",
     resolve: {

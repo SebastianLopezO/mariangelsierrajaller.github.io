@@ -15,10 +15,12 @@ const LANGUAGE_PROFICIENCY: Record<SpokenLanguageFact["id"], number> = {
 };
 
 const SKILL_TILES: Record<SkillGroupId, string> = {
-  erpFinance: "sky",
-  dataAnalytics: "mint",
-  automationCode: "lilac",
-  engineeringOps: "peach",
+  management: "sky",
+  finance: "mint",
+  analytics: "butter",
+  automation: "lilac",
+  engineering: "peach",
+  biomedical: "rose",
 };
 
 export const SkillsSection: Component = () => {

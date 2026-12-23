@@ -20,10 +20,10 @@ const EDUCATION_TILES: Record<EducationId, string> = {
   sanJoseSystems: "sky",
   sanJoseIndustrial: "mint",
   sanJoseSystemsTech: "lilac",
-  itmBiomedical: "peach",
-  cesdeSoftware: "sage",
-  senaAdmin: "butter",
-  bachelorHighSchool: "stone",
+  itmBiomedical: "rose",
+  itmAccountingTech: "peach",
+  senaSoftware: "sage",
+  inemComputerScience: "stone",
 };
 
 const ASCII_LINES = [
