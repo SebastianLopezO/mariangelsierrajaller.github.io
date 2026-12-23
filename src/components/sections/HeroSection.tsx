@@ -1,156 +1,185 @@
-import { type Component } from "solid-js";
+import { onCleanup, onMount, type Component } from "solid-js";
 import { useLanguage } from "@/context/language";
 import { useRole } from "@/context/role";
 import { getRoleTopStack } from "@/content/roles";
 import { PROFILE } from "@/content/shared/profile";
 import { withBase } from "@/lib/base";
-import {
-  ArrowRightIcon,
-  FileTextIcon,
-  SparklesIcon,
-} from "@/components/ui/icons";
+import { ArrowRightIcon, FileTextIcon } from "@/components/ui/icons";
+import { RoleSwitcher } from "@/components/layout/RoleSwitcher";
 import { TechList } from "@/components/ui/TechList";
 
 export const HeroSection: Component = () => {
   const { lang, copy } = useLanguage();
   const { role } = useRole();
-
   const hero = () => copy().hero[role()];
+  let actionsRef: HTMLDivElement | undefined;
+
+  // Hide floating corner buttons on phones whenever the hero CTAs sit near the bottom edge.
+  onMount(() => {
+    const element = actionsRef;
+    if (!element || typeof window === "undefined") return;
+    const root = document.documentElement;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const { top, bottom } = element.getBoundingClientRect();
+      root.toggleAttribute(
+        "data-hero-actions-covered",
+        bottom > window.innerHeight - 152 && top < window.innerHeight,
+      );
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    observer?.observe(element.closest("section") ?? element);
+    onCleanup(() => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      root.removeAttribute("data-hero-actions-covered");
+    });
+  });
 
   return (
     <section
       id="hero"
-      class="relative isolate overflow-hidden pt-7 pb-10 sm:pt-10 sm:pb-12 lg:pt-10 lg:pb-12"
+      data-testid="section-home"
+      aria-labelledby="hero-title"
+      class="relative isolate overflow-x-clip pt-[calc(var(--header-height)+1.75rem)] pb-8 md:pt-[calc(var(--header-height)+3rem)] md:pb-12"
     >
-      {/* Ambient backdrop derived from existing hero-bg.jpg + Charcoal/Azure gradient */}
-      <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <div
-          class="absolute inset-0 scale-105 bg-cover bg-center opacity-20 blur-[6px]"
-          style={{ "background-image": `url(${withBase("/images/hero-bg.jpg")})` }}
-        />
-        <div
-          class="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(19,22,34,0.75) 0%, rgba(19,22,34,0.88) 55%, var(--color-bg) 100%)",
-          }}
-        />
-        <div
-          class="absolute -top-32 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full opacity-25 blur-[110px]"
-          style={{
-            background: "radial-gradient(circle, var(--color-primary) 0%, transparent 70%)",
-          }}
-        />
-      </div>
-
-      <div class="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 sm:px-6 lg:grid-cols-[1.18fr_0.82fr] lg:gap-10">
-        <div>
-          <div class="inline-flex max-w-full items-center gap-2 rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface)]/80 px-3.5 py-1.5 font-mono text-xs leading-snug uppercase tracking-wider text-[var(--color-accent)] sm:rounded-full">
-            <SparklesIcon size={14} class="shrink-0 text-[var(--color-primary)]" />
-            <span>{hero().badge}</span>
-          </div>
-
-          <h1 class="mt-4 font-display text-[2rem] leading-[1.22] text-[var(--color-fg)] sm:text-[2.85rem] sm:leading-[1.19] lg:text-[3rem]">
-            {hero().headline}{" "}
-            <span class="text-gradient italic">{hero().accentWord}</span>
-          </h1>
-
-          <p class="mt-3.5 font-display text-xl leading-snug text-[var(--color-fg-muted)] sm:text-2xl">
-            {hero().titleLine}
+      <div data-testid="hero-copy" class="container-page">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 md:pb-8">
+          <p class="font-mono text-xs tracking-wider text-fg-subtle">
+            {hero().badge} · {PROFILE.location.city}, {PROFILE.location.country}
           </p>
-
-          <p class="mt-3.5 max-w-2xl text-base leading-relaxed text-[var(--color-fg-muted)] sm:text-[1.0625rem]">
-            {hero().subtitle}
-          </p>
-
-          <div class="mt-6 flex flex-wrap items-center gap-2.5">
-            <a
-              href="#projects"
-              class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-on-primary)] blue-glow transition hover:bg-[var(--color-primary-hover)]"
-            >
-              <span>{hero().primaryCta}</span>
-              <ArrowRightIcon size={16} />
-            </a>
-            <a
-              href="#resume"
-              class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 py-2.5 text-sm font-medium text-[var(--color-fg)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-            >
-              <FileTextIcon size={16} />
-              <span>{hero().secondaryCta}</span>
-            </a>
-            <a
-              href="#contact"
-              class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)]/60 px-4 py-2.5 text-sm font-medium text-[var(--color-fg-muted)] transition hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg)]"
-            >
-              <span>{hero().tertiaryCta}</span>
-            </a>
-          </div>
-
-          <div class="mt-6">
-            <TechList items={getRoleTopStack(role(), lang())} />
-          </div>
+          <RoleSwitcher />
         </div>
 
-        {/* Hexagonal Portrait Frame */}
-        <div class="relative mx-auto w-full max-w-[320px] sm:max-w-[350px] lg:max-w-[360px]">
-          <div
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-4 rounded-full opacity-35 blur-[80px]"
-            style={{ background: "var(--color-primary)" }}
-          />
-          <div class="relative mx-auto aspect-square w-full">
-            <div
-              aria-hidden="true"
-              class="animate-slow-spin absolute inset-0 rounded-full border border-dashed border-[var(--color-border-strong)]/60"
+        {/* Title card: portrait beside two-tone display statement */}
+        <div class="flex items-center gap-4 md:gap-7">
+          <picture class="shrink-0">
+            <source
+              srcset={`${withBase("/images/portrait-400.avif")} 400w, ${withBase("/images/portrait-800.avif")} 800w`}
+              sizes="(min-width: 768px) 7rem, 4.5rem"
+              type="image/avif"
             />
-            <div
-              aria-hidden="true"
-              class="hex-frame blue-glow absolute inset-3"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 50%, var(--color-surface-raised) 100%)",
-              }}
+            <source
+              srcset={`${withBase("/images/portrait-400.webp")} 400w, ${withBase("/images/portrait-800.webp")} 800w`}
+              sizes="(min-width: 768px) 7rem, 4.5rem"
+              type="image/webp"
             />
-            <div class="hex-frame absolute inset-4 overflow-hidden bg-[var(--color-surface)]">
-              <picture>
-                <source
-                  srcset={`${withBase("/images/portrait-400.avif")} 400w, ${withBase("/images/portrait-800.avif")} 800w`}
-                  sizes="(max-width: 640px) 320px, 400px"
-                  type="image/avif"
-                />
-                <source
-                  srcset={`${withBase("/images/portrait-400.webp")} 400w, ${withBase("/images/portrait-800.webp")} 800w`}
-                  sizes="(max-width: 640px) 320px, 400px"
-                  type="image/webp"
-                />
-                <img
-                  src={withBase("/images/portrait-800.jpg")}
-                  alt={PROFILE.fullName}
-                  width={400}
-                  height={400}
-                  loading="eager"
-                  decoding="async"
-                  fetchpriority="high"
-                  class="h-full w-full object-cover object-center"
-                />
-              </picture>
-              <div
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-bg)]/55 via-transparent to-[var(--color-bg)]/15 shadow-[inset_0_0_26px_rgba(19,22,34,0.42)]"
-              />
+            <img
+              src={withBase("/images/portrait-800.jpg")}
+              alt={PROFILE.fullName}
+              width={400}
+              height={400}
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+              data-testid="hero-portrait"
+              class="h-18 w-18 rounded-[30%] border border-border object-cover object-center md:h-28 md:w-28"
+            />
+          </picture>
+
+          <h1
+            id="hero-title"
+            data-testid="hero-title"
+            class="text-display tracking-tight"
+          >
+            <span data-testid="hero-name" class="block text-fg">
+              {PROFILE.shortName}
+            </span>
+            <span
+              data-testid="hero-role"
+              class="mt-1.5 block text-[0.52em] leading-tight tracking-tight text-fg-subtle md:mt-2"
+            >
+              {hero().titleLine}
+            </span>
+          </h1>
+        </div>
+
+        {/* Two-column editorial introduction and actions */}
+        <div class="mt-6 grid gap-x-12 gap-y-5 md:mt-9 lg:grid-cols-2 xl:gap-x-20">
+          <div class="space-y-5">
+            <p
+              data-testid="hero-headline"
+              class="max-w-xl text-lg leading-snug text-fg sm:text-xl md:text-2xl"
+            >
+              {hero().headline}{" "}
+              <span class="font-display italic text-accent">{hero().accentWord}</span>
+            </p>
+
+            <div
+              ref={actionsRef}
+              data-testid="hero-actions"
+              class="flex flex-wrap items-center gap-3 pt-1"
+            >
+              <a
+                href="#projects"
+                data-testid="hero-projects-cta"
+                class="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:translate-y-px sm:text-base"
+              >
+                <span>{hero().primaryCta}</span>
+                <ArrowRightIcon size={17} />
+              </a>
+              <a
+                href="#resume"
+                data-testid="hero-resume-cta"
+                class="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border border-border-strong px-5 text-sm font-semibold text-fg transition-colors hover:bg-surface-raised active:translate-y-px sm:text-base"
+              >
+                <FileTextIcon size={17} />
+                <span>{hero().secondaryCta}</span>
+              </a>
+              <a
+                href="#contact"
+                data-testid="hero-contact-cta"
+                class="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border border-border px-5 text-sm font-medium text-fg-muted transition-colors hover:border-border-strong hover:text-fg active:translate-y-px sm:text-base"
+              >
+                <span>{hero().tertiaryCta}</span>
+              </a>
             </div>
           </div>
 
-          {/* Identity Credential Strip (cleanly positioned below portrait to avoid overlap) */}
-          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span class="rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)]/95 px-3 py-1 font-mono text-[11px] text-[var(--color-accent)] shadow-sm">
-              ASPAEN · Medellín, CO
-            </span>
-            <span class="rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)]/95 px-3 py-1 font-mono text-[11px] text-[var(--color-fg)] shadow-sm">
-              NetSuite · Python · Power BI
-            </span>
+          <div class="flex flex-col justify-between gap-5">
+            <p
+              data-testid="hero-summary"
+              class="max-w-xl text-sm leading-relaxed text-fg-muted sm:text-base"
+            >
+              {hero().subtitle}
+            </p>
+            <TechList items={getRoleTopStack(role(), lang())} />
           </div>
         </div>
+      </div>
+
+      {/* Subtle architectural valley contour anchoring the first viewport */}
+      <div aria-hidden="true" class="container-page mt-10 md:mt-14">
+        <svg
+          viewBox="0 0 1200 72"
+          fill="none"
+          preserveAspectRatio="none"
+          class="h-12 w-full text-border md:h-16"
+        >
+          <path
+            d="M0 58 C120 34, 210 18, 340 36 C460 52, 560 12, 690 26 C810 38, 930 16, 1060 30 C1120 36, 1165 44, 1200 40"
+            stroke="currentColor"
+            stroke-width="1.25"
+            opacity="0.7"
+          />
+          <path
+            d="M0 66 C180 48, 310 56, 480 42 C630 30, 770 54, 940 38 C1050 28, 1135 46, 1200 52"
+            stroke="var(--color-accent)"
+            stroke-width="1"
+            opacity="0.35"
+          />
+          <line x1="0" y1="71" x2="1200" y2="71" stroke="currentColor" stroke-width="1" />
+        </svg>
       </div>
     </section>
   );
