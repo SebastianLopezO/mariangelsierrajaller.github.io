@@ -23,6 +23,36 @@ export interface Props {
 }
 
 const { lang, role, pathname, head, noindex = false } = Astro.props;
+
+const THEME_SCRIPT = `try {
+  var theme = localStorage.getItem("theme");
+  if (theme === "light" || theme === "dark") {
+    document.documentElement.dataset.theme = theme;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === "light" ? "#fbfcfd" : "#0d0d0d";
+  }
+} catch (e) {}`;
+
+const SPECULATION_RULES = JSON.stringify({
+  prefetch: [
+    {
+      source: "document",
+      where: {
+        and: [
+          { href_matches: "/*" },
+          { not: { href_matches: "/*.*" } },
+          {
+            not: {
+              selector_matches: "[download], [target='_blank'], [href^='#']",
+            },
+          },
+        ],
+      },
+      eagerness: "moderate",
+      expects_no_vary_search: 'params=("from" "locked")',
+    },
+  ],
+});
 ---
 
 <!doctype html>
@@ -30,9 +60,13 @@ const { lang, role, pathname, head, noindex = false } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#131622" />
+    <meta name="theme-color" content="#0d0d0d" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="author" content="Mariangel Johanna Sierra Jaller" />
-    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
+    <meta
+      name="robots"
+      content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}
+    />
     <link rel="icon" type="image/x-icon" href={withBase("/favicon.ico")} />
 
     <title data-head="title">{head.title}</title>
@@ -50,36 +84,27 @@ const { lang, role, pathname, head, noindex = false } = Astro.props;
     <meta property="og:title" content={head.ogTitle} />
     <meta property="og:description" content={head.ogDescription} />
     <meta property="og:image" content={head.ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content={head.ogLocale} />
     <meta property="og:locale:alternate" content={head.ogLocaleAlternate} />
+    {head.ogType === "profile" && (
+      <>
+        <meta property="profile:first_name" content="Mariangel Johanna" />
+        <meta property="profile:last_name" content="Sierra Jaller" />
+      </>
+    )}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={head.ogTitle} />
     <meta name="twitter:description" content={head.ogDescription} />
     <meta name="twitter:image" content={head.ogImage} />
 
+    <script is:inline set:html={THEME_SCRIPT} />
     <script is:inline set:html={LOCK_SCRIPT} />
     <script data-head="jsonld" type="application/ld+json" set:html={head.jsonLd} />
-    <script
-      is:inline
-      type="speculationrules"
-      set:html={JSON.stringify({
-        prefetch: [
-          {
-            source: "document",
-            where: {
-              and: [
-                { href_matches: "/*" },
-                { not: { selector_matches: "[download], [target='_blank']" } },
-              ],
-            },
-            eagerness: "moderate",
-          },
-        ],
-      })}
-    />
+    <script is:inline type="speculationrules" set:html={SPECULATION_RULES} />
 
     <noscript>
       <style>
@@ -87,7 +112,7 @@ const { lang, role, pathname, head, noindex = false } = Astro.props;
       </style>
     </noscript>
   </head>
-  <body class="bg-[var(--color-bg)] text-[var(--color-fg)]">
+  <body class="bg-bg text-fg">
     <PageIsland client:settled part="boot" lang={lang} role={role} pathname={pathname} />
     <PageIsland client:settled part="skip" lang={lang} role={role} pathname={pathname} />
     <PageIsland client:settled part="header" lang={lang} role={role} pathname={pathname} />
