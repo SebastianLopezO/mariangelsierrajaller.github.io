@@ -1,57 +1,53 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 @import "./tokens.css";
 @import "./fallback-fonts.css";
 
-@theme {
-  --color-bg: var(--color-bg);
-  --color-surface: var(--color-surface);
-  --color-surface-raised: var(--color-surface-raised);
-  --color-border: var(--color-border);
-  --color-border-strong: var(--color-border-strong);
-  --color-fg: var(--color-fg);
-  --color-fg-muted: var(--color-fg-muted);
-  --color-fg-subtle: var(--color-fg-subtle);
-  --color-primary: var(--color-primary);
-  --color-primary-hover: var(--color-primary-hover);
-  --color-on-primary: var(--color-on-primary);
-  --color-accent: var(--color-accent);
-  --color-ring: var(--color-ring);
-  --color-danger: var(--color-danger);
-  --color-success: var(--color-success);
-  --color-warning: var(--color-warning);
-  --color-whatsapp: var(--color-whatsapp);
-  --color-on-whatsapp: var(--color-on-whatsapp);
-  --font-display: var(--font-display);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-}
-
 @layer base {
-  * {
+  /* Opens in dark mode by default; ThemeToggle pins light or dark (<html data-theme>) and every token answers via light-dark(). */
+  :root {
+    color-scheme: dark;
+    interpolate-size: allow-keywords;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  *,
+  ::before,
+  ::after {
     border-color: var(--color-border);
   }
 
   html {
     background-color: var(--color-bg);
     color: var(--color-fg);
-    font-family: var(--font-sans);
-    scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    scroll-padding-top: var(--header-height);
+    scrollbar-color: var(--color-border-strong) var(--color-bg);
+    scrollbar-width: thin;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    touch-action: manipulation;
   }
 
   body {
     margin: 0;
-    min-height: 100vh;
+    min-height: 100dvh;
     background-color: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
+    font-synthesis: none;
     line-height: 1.6;
     overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* DM Serif Text ships only 400 regular/italic; block synthetic browser emboldening */
   h1,
   h2,
   h3,
@@ -59,129 +55,388 @@
     font-family: var(--font-display);
     font-weight: 400;
     font-synthesis: none;
-    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   ::selection {
+    background-color: color-mix(in oklch, var(--color-accent) 22%, transparent);
+    color: var(--color-fg);
+  }
+
+  :focus-visible,
+  label:has(> .sr-only:focus-visible) {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+  }
+
+  .section {
+    padding-block: clamp(2.25rem, 1.6rem + 1.6vw, 3.25rem) var(--section-py);
+    overflow-x: clip;
+    scroll-margin-top: var(--header-height);
+  }
+
+  /* Quiet fixed header: transparent at top of page, dissolves into page background on scroll. */
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  .header-backdrop {
+    position: absolute;
+    inset: 0 0 -1.5rem;
+    background: linear-gradient(var(--color-bg) calc(100% - 1.5rem), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .site-header[data-scrolled] .header-backdrop {
+    opacity: 1;
+  }
+
+  .site-menu {
+    position: absolute;
+    top: calc(var(--header-height) - 0.25rem);
+    right: max(1rem, calc((100% - var(--container-page)) / 2 + 1rem));
+    width: min(19rem, calc(100% - 2rem));
+    max-height: calc(100dvh - var(--header-height) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* Pure CSS scroll-driven reading progress bar along the header edge. */
+  .reading-progress {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--color-fg);
+    opacity: 0.7;
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .reading-progress {
+        animation: reading-progress auto linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+
+  /* Soften white paper CV previews in dark mode so they sit comfortably on dark ink. */
+  .resume-sheet {
+    filter: brightness(0.93) contrast(1.03);
+  }
+
+  :root[data-theme="light"] .resume-sheet {
+    filter: none;
+  }
+
+  /* Container-query scaled ASCII art terminal frame. */
+  .ascii-frame {
+    container-type: inline-size;
+  }
+
+  .ascii-art {
+    margin-inline: auto;
+    width: fit-content;
+    font-size: min(0.875rem, calc(100cqi / (var(--ascii-cols, 54) * 0.62)));
+    line-height: 1.18;
+    white-space: pre;
+
+    @media (width >= 64rem) {
+      font-size: min(0.75rem, calc(100cqi / (var(--ascii-cols, 54) * 0.62)));
+    }
+  }
+
+  /* Monochrome editorial technology pill. */
+  .tech-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6875rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.3;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-fg-muted);
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .tech-badge:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-fg);
+  }
+
+  /* Tactile pastel/deep color tile surface for featured projects & domain cards. */
+  .tile-surface {
+    isolation: isolate;
+    transition:
+      scale var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+
+    &:focus-visible {
+      outline-offset: 4px;
+    }
+  }
+
+  .tile-illustration,
+  .tile-arrow,
+  .service-icon,
+  .service-arrow,
+  .record-arrow {
+    transition:
+      translate var(--duration-slow) var(--ease-spring),
+      scale var(--duration-slow) var(--ease-spring),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .record-card {
+    transition: border-color var(--duration-base) var(--ease-standard);
+
+    &:hover,
+    &:has(.record-link:hover) {
+      border-color: var(--color-border-strong);
+    }
+
+    &:has(.record-link:focus-visible) {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 3px;
+    }
+  }
+
+  .record-link {
+    outline: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tile-surface:hover {
+      scale: 1.012;
+    }
+
+    .tile-surface:hover .tile-illustration {
+      translate: 0 -0.375rem;
+    }
+
+    .tile-surface:hover .tile-arrow,
+    .record-card:hover .record-arrow,
+    .service-entry:hover .service-arrow {
+      translate: 0.1875rem -0.1875rem;
+      color: var(--color-fg);
+    }
+
+    .service-entry:hover .service-icon {
+      translate: 0 -0.3rem;
+      scale: 1.04;
+    }
+  }
+
+  /* Floating controls step aside near contact, open menu, mobile hero actions, or while scrolling down on narrow screens. */
+  .floating-action {
+    transition-property: opacity, translate, scale, visibility, border-color, background-color;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-standard);
+  }
+
+  @media (width < 48rem) {
+    :root[data-hero-actions-covered] .floating-action {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      translate: 0 1rem;
+    }
+  }
+
+  :root:is([data-contact-visible], [data-menu-open]) .floating-action {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    translate: 0 1rem;
+  }
+
+  @media (width < 78rem) {
+    :root[data-reading-down] .floating-action:not(:focus-visible, [aria-expanded="true"]) {
+      opacity: 0;
+      pointer-events: none;
+      translate: 0 1rem;
+    }
+  }
+
+  /* Smooth entry for dynamic panels, tabs, and menus via @starting-style. */
+  .appear {
+    transition:
+      opacity var(--duration-slow) var(--ease-standard),
+      translate var(--duration-slow) var(--ease-standard);
+  }
+
+  /* Progressive scroll-driven view timeline reveals: text stays full opacity so audits never read half-faded contrast. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .section-enter,
+      .enter-each > * {
+        animation: section-enter auto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 7rem;
+      }
+
+      .tile-illustration {
+        animation: tile-rise auto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 8rem;
+      }
+
+      .bar-grow {
+        transform-origin: left;
+        animation: bar-grow auto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+
+      .ascii-art {
+        animation: ascii-print auto steps(var(--ascii-rows, 20), jump-end) both;
+        animation-timeline: view();
+        animation-range: entry 20% entry 85%;
+      }
+    }
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100%;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-md);
     background: var(--color-primary);
     color: var(--color-on-primary);
+    font-weight: 600;
   }
 
-  :focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
-
-  a,
-  button,
-  [role="button"],
-  [role="tab"],
-  input,
-  textarea,
-  select {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: rgba(92, 163, 255, 0.16);
+  .skip-link:focus {
+    top: 1rem;
   }
 }
 
-.section-shell {
-  padding-block: 4.5rem;
-  scroll-margin-top: 5rem;
-}
+@utility scrollbar-none {
+  scrollbar-width: none;
 
-@media (min-width: 768px) {
-  .section-shell {
-    padding-block: 5.5rem;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
-.hex-frame {
-  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
-}
-
-.blue-glow {
-  box-shadow:
-    0 0 0 1px rgba(92, 163, 255, 0.25),
-    0 12px 34px -10px rgba(92, 163, 255, 0.32);
-}
-
-.hover-glow {
-  transition:
-    transform var(--dur-base) var(--ease-out),
-    border-color var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-base) var(--ease-out),
-    background-color var(--dur-base) var(--ease-out);
-}
-
-.hover-glow:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-border-strong);
-  box-shadow:
-    0 0 0 1px rgba(103, 198, 245, 0.28),
-    0 18px 44px -16px rgba(92, 163, 255, 0.35);
-}
-
-.text-gradient {
-  background: linear-gradient(135deg, #f0f7ff 0%, #67c6f5 55%, #5ca3ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.tech-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.25;
-  letter-spacing: 0.02em;
-  border-radius: 9999px;
-  border: 1px solid var(--color-border);
-  background-color: var(--color-surface-raised);
-  color: var(--color-fg-muted);
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.tech-badge:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-fg);
-}
-
-.glass-header {
-  background-color: var(--color-surface-overlay);
-  backdrop-filter: blur(14px) saturate(140%);
-}
-
-/* Recruiter locked link mode hides role switcher UI immediately before paint */
+/* Recruiter locked link mode hides role switcher immediately before paint. */
 html[data-locked="true"] [data-role-switcher] {
   display: none !important;
 }
 
-@keyframes slow-spin {
-  to {
-    transform: rotate(360deg);
+/* Smooth cross-document fades between prerendered Astro pages. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation-duration: 180ms;
+  }
+
+  ::view-transition-new(root) {
+    animation-duration: 320ms;
   }
 }
 
-.animate-slow-spin {
-  animation: slow-spin 55s linear infinite;
+@media (width < 40rem) {
+  .header-controls .header-language {
+    display: none;
+  }
+}
+
+@starting-style {
+  .appear {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+@keyframes section-enter {
+  from {
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes tile-rise {
+  from {
+    translate: 0 0.85rem;
+    scale: 0.96;
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes reading-progress {
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes ascii-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
-  *::before,
-  *::after {
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
