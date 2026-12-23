@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "bun scripts/build.ts",
     "preview": "astro preview",
+    "serve": "bun scripts/serve-dist.mjs",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -b",
     "test": "vitest run",
