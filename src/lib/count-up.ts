@@ -3,7 +3,7 @@
  * Elements already visible at settle time stay static; prefers-reduced-motion disables animation.
  */
 
-const COUNT_MS = 1100;
+const COUNT_MS = 650;
 
 export interface Figure {
   prefix: string;

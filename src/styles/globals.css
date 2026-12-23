@@ -104,15 +104,20 @@
 
   .header-backdrop {
     position: absolute;
-    inset: 0 0 -1.5rem;
-    background: linear-gradient(var(--color-bg) calc(100% - 1.5rem), transparent);
-    opacity: 0;
+    inset: 0;
+    background: color-mix(in oklch, var(--color-bg) 84%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent;
     pointer-events: none;
-    transition: opacity var(--duration-base) var(--ease-standard);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
   }
 
   .site-header[data-scrolled] .header-backdrop {
-    opacity: 1;
+    background: color-mix(in oklch, var(--color-bg) 92%, transparent);
+    border-bottom-color: color-mix(in oklch, var(--color-border) 80%, transparent);
   }
 
   .site-menu {

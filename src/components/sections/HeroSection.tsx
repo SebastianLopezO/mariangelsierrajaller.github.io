@@ -121,28 +121,28 @@ export const HeroSection: Component = () => {
             <div
               ref={actionsRef}
               data-testid="hero-actions"
-              class="flex flex-wrap items-center gap-3 pt-1"
+              class="flex flex-wrap items-center gap-2.5 pt-1"
             >
               <a
                 href="#projects"
                 data-testid="hero-projects-cta"
-                class="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:translate-y-px sm:text-base"
+                class="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:translate-y-px"
               >
                 <span>{hero().primaryCta}</span>
-                <ArrowRightIcon size={17} />
+                <ArrowRightIcon size={16} />
               </a>
               <a
                 href="#resume"
                 data-testid="hero-resume-cta"
-                class="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border border-border-strong px-5 text-sm font-semibold text-fg transition-colors hover:bg-surface-raised active:translate-y-px sm:text-base"
+                class="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-border-strong px-4.5 text-sm font-semibold text-fg transition-colors hover:bg-surface-raised active:translate-y-px"
               >
-                <FileTextIcon size={17} />
+                <FileTextIcon size={16} />
                 <span>{hero().secondaryCta}</span>
               </a>
               <a
                 href="#contact"
                 data-testid="hero-contact-cta"
-                class="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border border-border px-5 text-sm font-medium text-fg-muted transition-colors hover:border-border-strong hover:text-fg active:translate-y-px sm:text-base"
+                class="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-border px-4.5 text-sm font-medium text-fg-muted transition-colors hover:border-border-strong hover:text-fg active:translate-y-px"
               >
                 <span>{hero().tertiaryCta}</span>
               </a>

@@ -241,7 +241,7 @@ export const SiteHeader: Component = () => {
                 <BotIcon size={15} class="text-accent" />
                 <span>{lang() === "es" ? "Asistente Q&A" : "Q&A Assistant"}</span>
               </span>
-              <kbd class="font-mono text-[11px] text-fg-subtle">Ctrl K</kbd>
+              <kbd class="hidden font-mono text-[11px] text-fg-subtle sm:inline-block">Ctrl K</kbd>
             </button>
             <div class="sm:hidden">
               <LanguageSwitcher class="w-full justify-center" />
