@@ -5,7 +5,7 @@ export const Input: Component<JSX.InputHTMLAttributes<HTMLInputElement>> = (prop
   return (
     <input
       {...rest}
-      class={`w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-base text-[var(--color-fg)] placeholder:text-[var(--color-fg-subtle)] transition focus:border-[var(--color-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] sm:text-sm ${local.class ?? ""}`}
+      class={`w-full rounded-xl border border-border bg-bg px-4 py-2.5 text-base text-fg placeholder:text-fg-subtle transition-colors focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm ${local.class ?? ""}`}
     />
   );
 };

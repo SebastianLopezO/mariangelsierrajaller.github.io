@@ -1,10 +1,12 @@
-import { createSignal, Show, type Component } from "solid-js";
+import { createSignal, For, Show, type Component } from "solid-js";
 import { useLanguage } from "@/context/language";
 import { SITE } from "@/content/shared/site";
 import {
   buildMailtoHref,
+  buildWebmailHref,
   buildWhatsappHref,
   validateContact,
+  type WebmailService,
 } from "@/lib/contact";
 import { Section } from "@/components/layout/Section";
 import { Input } from "@/components/ui/input";
@@ -17,7 +19,12 @@ import {
   PhoneBrandIcon,
   WhatsAppBrandIcon,
 } from "@/components/layout/BrandIcons";
-import { ArrowUpRightIcon, SendIcon } from "@/components/ui/icons";
+import { CheckIcon, CopyIcon, SendIcon } from "@/components/ui/icons";
+
+const WEBMAILS: readonly { id: WebmailService; name: string }[] = [
+  { id: "gmail", name: "Gmail" },
+  { id: "outlook", name: "Outlook" },
+];
 
 export const ContactSection: Component = () => {
   const { lang, copy } = useLanguage();
@@ -25,11 +32,13 @@ export const ContactSection: Component = () => {
   const [email, setEmail] = createSignal("");
   const [subject, setSubject] = createSignal("");
   const [message, setMessage] = createSignal("");
+  const [copied, setCopied] = createSignal<"done" | "failed" | null>(null);
   const [feedback, setFeedback] = createSignal<{ kind: "error" | "ok"; text: string } | null>(
     null,
   );
 
   const contact = () => copy().contact;
+  const [mailbox, domain] = SITE.email.split("@");
 
   const currentPayload = () => ({
     name: name(),
@@ -38,7 +47,7 @@ export const ContactSection: Component = () => {
     message: message(),
   });
 
-  const handleDispatch = (channel: "whatsapp" | "email") => {
+  const handleDispatch = (channel: "whatsapp" | "email" | WebmailService) => {
     const payload = currentPayload();
     if (!validateContact(payload)) {
       setFeedback({ kind: "error", text: contact().form.validationError });
@@ -48,17 +57,35 @@ export const ContactSection: Component = () => {
     const href =
       channel === "whatsapp"
         ? buildWhatsappHref(payload, lang())
-        : buildMailtoHref(payload, lang());
+        : channel === "email"
+          ? buildMailtoHref(payload, lang())
+          : buildWebmailHref(channel, payload, lang());
 
     setFeedback({ kind: "ok", text: contact().form.readyNotice });
 
     if (typeof window !== "undefined") {
-      if (channel === "whatsapp") {
-        window.open(href, "_blank", "noopener,noreferrer");
-      } else {
+      if (channel === "email") {
         window.location.href = href;
+      } else {
+        window.open(href, "_blank", "noopener,noreferrer");
       }
     }
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE.email);
+      setCopied("done");
+    } catch {
+      setCopied("failed");
+    }
+  };
+
+  const copiedLabel = () => {
+    const state = copied();
+    if (!state) return "";
+    if (state === "done") return lang() === "es" ? "Correo copiado" : "Email copied";
+    return lang() === "es" ? "No se pudo copiar" : "Could not copy email";
   };
 
   const resetForm = () => {
@@ -75,239 +102,252 @@ export const ContactSection: Component = () => {
       eyebrow={contact().eyebrow}
       title={contact().title}
       subtitle={contact().subtitle}
-      surface="base"
-    >
-      <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-        {/* Direct Contact Channels */}
-        <div class="space-y-5">
-          <div>
-            <h3 class="font-display text-2xl text-[var(--color-fg)]">
-              {contact().connectTitle}
-            </h3>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--color-fg-muted)]">
-              {contact().connectDescription}
-            </p>
-          </div>
+      layout="pair"
+      intro={
+        <div class="mt-10">
+          <h3 class="text-title text-fg">{contact().connectTitle}</h3>
+          <p class="mt-3 text-fg-muted">{contact().connectDescription}</p>
 
-          <div class="space-y-3">
-            <a
-              href={SITE.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 hover-glow"
-            >
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+          <ul data-testid="contact-details" class="mt-8 space-y-5">
+            <li class="flex items-center gap-3 sm:gap-4">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border bg-surface text-primary">
                 <MapPinBrandIcon size={18} />
               </span>
-              <div class="min-w-0 flex-1">
-                <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--color-accent)]">
-                  {contact().cards.locationLabel}
-                </p>
-                <p class="truncate text-sm font-medium text-[var(--color-fg)]">
+              <div class="min-w-0">
+                <p class="text-sm text-fg-subtle">{contact().cards.locationLabel}</p>
+                <a
+                  href={SITE.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 items-center text-fg transition-colors hover:text-accent"
+                >
                   {contact().cards.locationValue}
-                </p>
+                </a>
               </div>
-              <ArrowUpRightIcon size={16} class="shrink-0 text-[var(--color-fg-subtle)]" />
-            </a>
+            </li>
 
-            <a
-              href={`tel:+${SITE.whatsappNumber}`}
-              class="flex items-center gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 hover-glow"
-            >
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+            <li class="flex items-center gap-3 sm:gap-4">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border bg-surface text-primary">
                 <PhoneBrandIcon size={18} />
               </span>
-              <div class="min-w-0 flex-1">
-                <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--color-accent)]">
-                  {contact().cards.phoneLabel}
-                </p>
-                <p class="truncate text-sm font-medium text-[var(--color-fg)]">
+              <div class="min-w-0">
+                <p class="text-sm text-fg-subtle">{contact().cards.phoneLabel}</p>
+                <a
+                  href={`tel:+${SITE.whatsappNumber}`}
+                  class="inline-flex min-h-11 items-center text-fg transition-colors hover:text-accent"
+                >
                   {SITE.phoneDisplay}
-                </p>
+                </a>
               </div>
-              <ArrowUpRightIcon size={16} class="shrink-0 text-[var(--color-fg-subtle)]" />
-            </a>
+            </li>
 
-            <a
-              href={`mailto:${SITE.email}`}
-              class="flex items-center gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 hover-glow"
-            >
-              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+            <li class="flex items-center gap-3 sm:gap-4">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border bg-surface text-primary">
                 <MailBrandIcon size={18} />
               </span>
               <div class="min-w-0 flex-1">
-                <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--color-accent)]">
-                  {contact().cards.emailLabel}
+                <p class="text-sm text-fg-subtle">{contact().cards.emailLabel}</p>
+                <a
+                  href={`mailto:${SITE.email}`}
+                  data-testid="contact-email-link"
+                  class="inline-flex min-h-11 items-center break-all text-sm text-fg transition-colors hover:text-accent sm:text-base"
+                >
+                  {mailbox}
+                  <wbr />@{domain}
+                </a>
+                <p
+                  role="status"
+                  data-testid="contact-copy-status"
+                  class="text-xs text-fg-subtle"
+                >
+                  {copiedLabel()}
                 </p>
-                <p class="truncate text-sm font-medium text-[var(--color-fg)]">{SITE.email}</p>
               </div>
-              <ArrowUpRightIcon size={16} class="shrink-0 text-[var(--color-fg-subtle)]" />
-            </a>
-
-            <div class="grid gap-3 sm:grid-cols-2">
-              <a
-                href={SITE.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 hover-glow"
+              <button
+                type="button"
+                data-testid="contact-copy-email"
+                onClick={() => void copyEmail()}
+                aria-label={lang() === "es" ? "Copiar correo electrónico" : "Copy email address"}
+                title={lang() === "es" ? "Copiar correo electrónico" : "Copy email address"}
+                class="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border text-fg-muted transition-colors hover:border-primary hover:text-primary"
               >
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-                  <LinkedInBrandIcon size={17} />
-                </span>
-                <div class="min-w-0">
-                  <p class="font-mono text-[11px] uppercase text-[var(--color-accent)]">
-                    {contact().cards.linkedinLabel}
-                  </p>
-                  <p class="truncate text-xs font-medium text-[var(--color-fg)]">
-                    /{SITE.linkedinHandle}
-                  </p>
-                </div>
-              </a>
+                <Show when={copied() === "done"} fallback={<CopyIcon size={18} />}>
+                  <CheckIcon size={18} class="text-success" />
+                </Show>
+              </button>
+            </li>
 
-              <a
-                href={SITE.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 hover-glow"
-              >
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-                  <GitHubBrandIcon size={17} />
-                </span>
-                <div class="min-w-0">
-                  <p class="font-mono text-[11px] uppercase text-[var(--color-accent)]">
-                    {contact().cards.githubLabel}
-                  </p>
-                  <p class="truncate text-xs font-medium text-[var(--color-fg)]">
-                    /{SITE.githubHandle}
-                  </p>
-                </div>
-              </a>
-            </div>
+            <li class="flex items-center gap-3 sm:gap-4">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border bg-surface text-primary">
+                <LinkedInBrandIcon size={18} />
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm text-fg-subtle">{contact().cards.linkedinLabel}</p>
+                <a
+                  href={SITE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 items-center text-fg transition-colors hover:text-accent"
+                >
+                  /{SITE.linkedinHandle}
+                </a>
+              </div>
+            </li>
+
+            <li class="flex items-center gap-3 sm:gap-4">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border bg-surface text-primary">
+                <GitHubBrandIcon size={18} />
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm text-fg-subtle">{contact().cards.githubLabel}</p>
+                <a
+                  href={SITE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 items-center text-fg transition-colors hover:text-accent"
+                >
+                  /{SITE.githubHandle}
+                </a>
+              </div>
+            </li>
+          </ul>
+        </div>
+      }
+    >
+      {/* Contact Form */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleDispatch("whatsapp");
+        }}
+        novalidate
+        data-testid="contact-form"
+        class="space-y-5 rounded-xl border border-border bg-surface p-6 shadow-card sm:p-7"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="contact-name" class="mb-2 block text-sm font-semibold text-fg">
+              {contact().form.nameLabel}
+            </label>
+            <Input
+              id="contact-name"
+              type="text"
+              autocomplete="name"
+              required
+              value={name()}
+              onInput={(e) => setName(e.currentTarget.value)}
+              placeholder={contact().form.namePlaceholder}
+            />
+          </div>
+
+          <div>
+            <label for="contact-email" class="mb-2 block text-sm font-semibold text-fg">
+              {contact().form.emailLabel}
+            </label>
+            <Input
+              id="contact-email"
+              type="email"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck={false}
+              required
+              value={email()}
+              onInput={(e) => setEmail(e.currentTarget.value)}
+              placeholder={contact().form.emailPlaceholder}
+            />
           </div>
         </div>
 
-        {/* Contact Form */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleDispatch("whatsapp");
-          }}
-          novalidate
-          class="space-y-4 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8"
-        >
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                for="contact-name"
-                class="mb-1.5 block font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]"
-              >
-                {contact().form.nameLabel}
-              </label>
-              <Input
-                id="contact-name"
-                type="text"
-                required
-                value={name()}
-                onInput={(e) => setName(e.currentTarget.value)}
-                placeholder={contact().form.namePlaceholder}
-              />
-            </div>
+        <div>
+          <label for="contact-subject" class="mb-2 block text-sm font-semibold text-fg">
+            {contact().form.subjectLabel}
+          </label>
+          <Input
+            id="contact-subject"
+            type="text"
+            value={subject()}
+            onInput={(e) => setSubject(e.currentTarget.value)}
+            placeholder={contact().form.subjectPlaceholder}
+          />
+        </div>
 
-            <div>
-              <label
-                for="contact-email"
-                class="mb-1.5 block font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]"
-              >
-                {contact().form.emailLabel}
-              </label>
-              <Input
-                id="contact-email"
-                type="email"
-                required
-                value={email()}
-                onInput={(e) => setEmail(e.currentTarget.value)}
-                placeholder={contact().form.emailPlaceholder}
-              />
-            </div>
-          </div>
+        <div>
+          <label for="contact-message" class="mb-2 block text-sm font-semibold text-fg">
+            {contact().form.messageLabel}
+          </label>
+          <Textarea
+            id="contact-message"
+            rows={5}
+            required
+            value={message()}
+            onInput={(e) => setMessage(e.currentTarget.value)}
+            placeholder={contact().form.messagePlaceholder}
+          />
+        </div>
 
-          <div>
-            <label
-              for="contact-subject"
-              class="mb-1.5 block font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]"
+        <Show when={feedback()}>
+          {(fb) => (
+            <p
+              role="status"
+              aria-live="polite"
+              class={`rounded-xl border px-3.5 py-2.5 text-sm ${
+                fb().kind === "error"
+                  ? "border-danger/50 bg-bg text-danger"
+                  : "border-success/50 bg-bg text-success"
+              }`}
             >
-              {contact().form.subjectLabel}
-            </label>
-            <Input
-              id="contact-subject"
-              type="text"
-              value={subject()}
-              onInput={(e) => setSubject(e.currentTarget.value)}
-              placeholder={contact().form.subjectPlaceholder}
-            />
-          </div>
+              {fb().text}
+            </p>
+          )}
+        </Show>
 
-          <div>
-            <label
-              for="contact-message"
-              class="mb-1.5 block font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]"
-            >
-              {contact().form.messageLabel}
-            </label>
-            <Textarea
-              id="contact-message"
-              rows={5}
-              required
-              value={message()}
-              onInput={(e) => setMessage(e.currentTarget.value)}
-              placeholder={contact().form.messagePlaceholder}
-            />
-          </div>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button
+            type="submit"
+            data-testid="contact-submit-whatsapp"
+            class="inline-flex h-12 flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:translate-y-px"
+          >
+            <WhatsAppBrandIcon size={17} />
+            <span>{contact().form.sendWhatsapp}</span>
+          </button>
 
-          <Show when={feedback()}>
-            {(fb) => (
-              <p
-                role="status"
-                aria-live="polite"
-                class={`rounded-xl border px-3.5 py-2.5 text-xs ${
-                  fb().kind === "error"
-                    ? "border-[var(--color-danger)]/50 bg-[var(--color-bg)] text-[var(--color-danger)]"
-                    : "border-[var(--color-success)]/50 bg-[var(--color-bg)] text-[var(--color-success)]"
-                }`}
-              >
-                {fb().text}
-              </p>
-            )}
-          </Show>
+          <button
+            type="button"
+            data-testid="contact-submit-email"
+            onClick={() => handleDispatch("email")}
+            class="inline-flex h-12 flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-full border border-border-strong px-5 text-sm font-semibold text-fg transition-colors hover:border-primary hover:bg-surface-raised active:translate-y-px"
+          >
+            <SendIcon size={16} />
+            <span>{contact().form.sendEmail}</span>
+          </button>
+        </div>
 
-          <div class="grid gap-3 pt-2 sm:grid-cols-2">
-            <button
-              type="submit"
-              class="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-whatsapp)] px-5 py-3 text-sm font-semibold text-[var(--color-on-whatsapp)] transition hover:opacity-90"
-            >
-              <WhatsAppBrandIcon size={16} />
-              <span>{contact().form.sendWhatsapp}</span>
-            </button>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm text-fg-muted">
+          <p class="flex flex-wrap items-center gap-1">
+            <span>{lang() === "es" ? "O abre en:" : "Or open in:"}</span>
+            <For each={WEBMAILS}>
+              {(service) => (
+                <button
+                  type="button"
+                  data-testid={`contact-submit-${service.id}`}
+                  onClick={() => handleDispatch(service.id)}
+                  class="inline-flex min-h-11 items-center px-2 font-semibold text-fg underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent"
+                >
+                  {service.name}
+                </button>
+              )}
+            </For>
+          </p>
 
-            <button
-              type="button"
-              onClick={() => handleDispatch("email")}
-              class="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-hover)]"
-            >
-              <SendIcon size={15} />
-              <span>{contact().form.sendEmail}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={resetForm}
-              class="min-h-[44px] whitespace-nowrap rounded-full border border-[var(--color-border)] px-4 py-2.5 text-xs font-medium text-[var(--color-fg-muted)] transition hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg)] sm:col-span-2 sm:justify-self-end"
-            >
-              {contact().form.clear}
-            </button>
-          </div>
-        </form>
-      </div>
+          <button
+            type="button"
+            onClick={resetForm}
+            class="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-border px-4 text-xs font-medium text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+          >
+            {contact().form.clear}
+          </button>
+        </div>
+      </form>
     </Section>
   );
 };

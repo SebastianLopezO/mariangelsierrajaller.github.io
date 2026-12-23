@@ -8,6 +8,8 @@ export interface ContactPayload {
   message: string;
 }
 
+export type WebmailService = "gmail" | "outlook";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function validateContact(payload: ContactPayload): boolean {
@@ -18,7 +20,7 @@ export function validateContact(payload: ContactPayload): boolean {
   );
 }
 
-export function buildMailtoHref(payload: ContactPayload, lang: Lang): string {
+function buildEmailParts(payload: ContactPayload, lang: Lang) {
   const defaultSubject =
     lang === "es"
       ? `Contacto portafolio — ${payload.name.trim() || "Consulta"}`
@@ -28,8 +30,36 @@ export function buildMailtoHref(payload: ContactPayload, lang: Lang): string {
     lang === "es"
       ? `Hola Mariangel,\n\nSoy ${payload.name.trim()} (${payload.email.trim()}).\n\n${payload.message.trim()}`
       : `Hi Mariangel,\n\nI'm ${payload.name.trim()} (${payload.email.trim()}).\n\n${payload.message.trim()}`;
+  return { subject, body };
+}
 
+export function buildMailtoHref(payload: ContactPayload, lang: Lang): string {
+  const { subject, body } = buildEmailParts(payload, lang);
   return `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export function buildWebmailHref(
+  service: WebmailService,
+  payload: ContactPayload,
+  lang: Lang,
+): string {
+  const { subject, body } = buildEmailParts(payload, lang);
+  if (service === "gmail") {
+    const params = new URLSearchParams({
+      view: "cm",
+      fs: "1",
+      to: SITE.email,
+      su: subject,
+      body,
+    });
+    return `https://mail.google.com/mail/?${params.toString()}`;
+  }
+  const params = new URLSearchParams({
+    to: SITE.email,
+    subject,
+    body,
+  });
+  return `https://outlook.live.com/mail/0/deeplink/compose?${params.toString()}`;
 }
 
 export function buildWhatsappHref(payload: ContactPayload, lang: Lang): string {

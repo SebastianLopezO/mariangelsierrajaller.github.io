@@ -13,6 +13,8 @@ import {
   DownloadIcon,
 } from "@/components/ui/icons";
 
+const SHEET_OFFSETS = [16, 8] as const;
+
 export const ResumeSection: Component = () => {
   const { lang, copy } = useLanguage();
   const { role } = useRole();
@@ -95,99 +97,79 @@ export const ResumeSection: Component = () => {
       eyebrow={resumeCopy().eyebrow}
       title={resumeCopy().title}
       subtitle={resumeCopy().subtitle}
-      surface="base"
     >
-      {/* Variant Tabs & Mobile Stepper */}
-      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label={resumeCopy().title} class="flex flex-wrap gap-2">
-          <For each={RESUME_VARIANT_IDS}>
-            {(variantId) => {
-              const active = () => selected() === variantId;
-              const vCopy = () => resumeCopy().variants[variantId];
-              return (
-                <button
-                  type="button"
-                  role="tab"
-                  id={`resume-tab-${variantId}`}
-                  aria-selected={active()}
-                  tabindex={active() ? 0 : -1}
-                  onClick={() => setSelected(variantId)}
-                  onKeyDown={(e) => onTabKeyDown(e, variantId)}
-                  class={`min-h-[40px] whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition sm:text-sm ${
-                    active()
-                      ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                      : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg)]"
-                  }`}
-                >
-                  {vCopy().label}
-                </button>
-              );
-            }}
-          </For>
-        </div>
+      <div class="enter-each grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)] lg:items-center lg:gap-14">
+        {/* Left column: variant switcher, editorial copy, highlights, and actions */}
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label={resumeCopy().title}
+              data-testid="resume-versions"
+              class="flex flex-wrap gap-2"
+            >
+              <For each={RESUME_VARIANT_IDS}>
+                {(variantId) => {
+                  const active = () => selected() === variantId;
+                  const vCopy = () => resumeCopy().variants[variantId];
+                  return (
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`resume-tab-${variantId}`}
+                      aria-selected={active()}
+                      tabindex={active() ? 0 : -1}
+                      onClick={() => setSelected(variantId)}
+                      onKeyDown={(e) => onTabKeyDown(e, variantId)}
+                      class={`min-h-11 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors ${
+                        active()
+                          ? "border-primary bg-primary text-on-primary"
+                          : "border-border text-fg-muted hover:border-primary hover:text-primary"
+                      }`}
+                    >
+                      {vCopy().label}
+                    </button>
+                  );
+                }}
+              </For>
+            </div>
+          </div>
 
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => stepVariant(-1)}
-            aria-label={lang() === "es" ? "Currículum anterior" : "Previous resume"}
-            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-fg)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-          >
-            <ChevronLeftIcon size={18} />
-          </button>
-          <span class="min-w-[3.2rem] text-center font-mono text-xs text-[var(--color-accent)]">
-            {currentIdx() + 1} / {RESUME_VARIANT_IDS.length}
-          </span>
-          <button
-            type="button"
-            onClick={() => stepVariant(1)}
-            aria-label={lang() === "es" ? "Siguiente currículum" : "Next resume"}
-            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-fg)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-          >
-            <ChevronRightIcon size={18} />
-          </button>
-        </div>
-      </div>
-
-      <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-        {/* Details & CTAs */}
-        <div class="space-y-6 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-7">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-[var(--color-primary-soft)] px-3 py-1 font-mono text-xs text-[var(--color-accent)]">
+          <div class="mt-6 flex flex-wrap items-center gap-2">
+            <span class="rounded-full bg-surface-raised px-3 py-1 font-mono text-xs text-fg-muted">
               {activeCopy().badge}
             </span>
             <Show when={role() === selected()}>
-              <span class="rounded-full border border-[var(--color-success)]/40 bg-[var(--color-surface-raised)] px-3 py-1 font-mono text-xs text-[var(--color-success)]">
+              <span class="rounded-full border border-accent/40 px-3 py-1 font-mono text-xs text-accent">
                 {resumeCopy().recommendedLabel}
               </span>
             </Show>
           </div>
 
-          <div>
-            <h3 class="font-display text-2xl text-[var(--color-fg)]">{activeCopy().label}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--color-fg-muted)]">
-              {activeCopy().description}
-            </p>
-          </div>
+          <h3 class="mt-4 font-display text-2xl text-fg">{activeCopy().label}</h3>
+          <p class="mt-2 text-base leading-relaxed text-fg-muted sm:text-lg">
+            {activeCopy().description}
+          </p>
 
-          <ul class="space-y-2.5 text-sm text-[var(--color-fg-muted)]">
+          <ul class="mt-6 space-y-2.5 border-y border-border py-5 text-sm text-fg-muted">
             <For each={activeCopy().highlights}>
               {(point) => (
-                <li class="flex items-start gap-2.5">
-                  <CheckIcon size={16} class="mt-0.5 shrink-0 text-[var(--color-success)]" />
+                <li class="flex items-start gap-3">
+                  <CheckIcon size={16} class="mt-0.5 shrink-0 text-primary" />
                   <span>{point}</span>
                 </li>
               )}
             </For>
           </ul>
 
-          <div class="flex flex-wrap gap-3 pt-2">
+          <div class="mt-7 flex flex-wrap gap-3">
             <a
               href={withBase(activeShared().pdfPath)}
               download={activeShared().fileName}
-              class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-[var(--color-on-primary)] blue-glow transition hover:bg-[var(--color-primary-hover)]"
+              data-testid="resume-download"
+              class="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-6 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:translate-y-px"
             >
-              <DownloadIcon size={16} />
+              <DownloadIcon size={17} />
               <span>{resumeCopy().downloadLocalCta}</span>
             </a>
 
@@ -195,17 +177,36 @@ export const ResumeSection: Component = () => {
               href={activeShared().driveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-5 py-3 text-sm font-medium text-[var(--color-fg)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              data-testid="resume-open"
+              class="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border border-border-strong px-5 text-sm font-semibold text-fg transition-colors hover:border-primary hover:bg-surface-raised active:translate-y-px"
             >
               <span>{resumeCopy().viewDriveCta}</span>
-              <ArrowUpRightIcon size={16} />
+              <ArrowUpRightIcon size={17} />
             </a>
           </div>
+
+          <noscript>
+            <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-fg-muted">
+              <For each={RESUME_VARIANT_IDS}>
+                {(id) => (
+                  <li>
+                    <a
+                      href={withBase(getResumeVariant(lang(), id).pdfPath)}
+                      download={getResumeVariant(lang(), id).fileName}
+                      class="underline decoration-border-strong underline-offset-4 hover:text-primary"
+                    >
+                      {resumeCopy().variants[id].label}
+                    </a>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </noscript>
         </div>
 
-        {/* Visual Swipeable CV Preview */}
+        {/* Right column: stacked-sheet swipeable document preview matching MyPortfolio */}
         <div
-          class="mx-auto w-full max-w-[440px] touch-pan-y select-none space-y-4 lg:ml-auto"
+          class="mx-auto w-full max-w-sm touch-pan-y select-none space-y-5 lg:ml-auto"
           onTouchStart={(e) => {
             const t = e.touches[0];
             if (t) beginGesture(t.clientX, t.clientY);
@@ -225,12 +226,29 @@ export const ResumeSection: Component = () => {
             href={withBase(activeShared().pdfPath)}
             target="_blank"
             rel="noopener noreferrer"
+            data-testid="resume-preview"
             onClick={(e) => {
               if (swipedRecently) e.preventDefault();
             }}
-            class="group block overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 hover-glow"
+            class="group relative block"
+            style={{ "padding-right": "16px", "padding-bottom": "16px" }}
           >
-            <div class="aspect-[816/1056] w-full overflow-hidden rounded-2xl bg-[var(--color-bg)]">
+            <For each={SHEET_OFFSETS}>
+              {(offset, idx) => (
+                <span
+                  aria-hidden="true"
+                  class="absolute rounded-lg border border-border-strong bg-surface-raised shadow-card"
+                  style={{
+                    opacity: idx() === 0 ? 0.65 : 0.82,
+                    top: `${offset}px`,
+                    left: `${offset}px`,
+                    right: `${16 - offset}px`,
+                    bottom: `${16 - offset}px`,
+                  }}
+                />
+              )}
+            </For>
+            <div class="relative overflow-hidden rounded-lg border border-border bg-surface-raised shadow-card">
               <img
                 src={withBase(activeShared().previewPath)}
                 alt={activeCopy().previewAlt}
@@ -239,13 +257,34 @@ export const ResumeSection: Component = () => {
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.01]"
+                class="resume-sheet block h-auto w-full transition-transform duration-300 group-hover:scale-[1.01]"
               />
             </div>
           </a>
 
-          {/* Bottom Dots & Swipe Hint */}
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => stepVariant(-1)}
+                aria-label={lang() === "es" ? "Currículum anterior" : "Previous resume"}
+                class="grid h-11 w-11 place-items-center rounded-full border border-border-strong text-fg transition-colors hover:bg-surface-raised"
+              >
+                <ChevronLeftIcon size={18} />
+              </button>
+              <span class="min-w-12 text-center font-mono text-xs text-fg-muted tabular-nums">
+                {currentIdx() + 1} / {RESUME_VARIANT_IDS.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => stepVariant(1)}
+                aria-label={lang() === "es" ? "Siguiente currículum" : "Next resume"}
+                class="grid h-11 w-11 place-items-center rounded-full border border-border-strong text-fg transition-colors hover:bg-surface-raised"
+              >
+                <ChevronRightIcon size={18} />
+              </button>
+            </div>
+
             <div class="flex items-center gap-1">
               <For each={RESUME_VARIANT_IDS}>
                 {(variantId) => (
@@ -254,24 +293,19 @@ export const ResumeSection: Component = () => {
                     aria-label={resumeCopy().variants[variantId].label}
                     aria-pressed={selected() === variantId}
                     onClick={() => setSelected(variantId)}
-                    class="inline-flex h-9 min-w-[28px] items-center justify-center px-1"
+                    class="inline-flex h-11 min-w-7 items-center justify-center px-1"
                   >
                     <span
-                      class={`block h-2.5 rounded-full transition-all ${
+                      class={`block h-2 rounded-full transition-all ${
                         selected() === variantId
-                          ? "w-8 bg-[var(--color-primary)]"
-                          : "w-2.5 bg-[var(--color-border-strong)] hover:bg-[var(--color-accent)]"
+                          ? "w-7 bg-primary"
+                          : "w-2 bg-border-strong hover:bg-fg-muted"
                       }`}
                     />
                   </button>
                 )}
               </For>
             </div>
-            <p class="font-mono text-[11px] text-[var(--color-fg-subtle)]">
-              {lang() === "es"
-                ? "Desliza o usa las flechas para cambiar de formato"
-                : "Swipe or use arrows to switch formats"}
-            </p>
           </div>
         </div>
       </div>
