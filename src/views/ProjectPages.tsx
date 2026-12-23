@@ -24,6 +24,7 @@ import {
   withRoleQuery,
 } from "@/lib/paths";
 import { TechList } from "@/components/ui/TechList";
+import { LayeredDiagram } from "@/components/case-study/LayeredDiagram";
 import { ValleySkyline } from "@/components/valley/ValleySkyline";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CopyIcon } from "@/components/ui/icons";
 
@@ -81,7 +82,7 @@ const CaseStudyBlockView: Component<{ block: CaseStudyBlock }> = (props) => (
   <Switch>
     <Match when={props.block.type === "text" ? props.block : null}>
       {(b) => (
-        <div class="space-y-4 text-base leading-relaxed text-[var(--color-fg-muted)]">
+        <div class="space-y-4 text-base leading-relaxed text-fg-muted">
           <For each={b().paragraphs}>{(p) => <p>{p}</p>}</For>
         </div>
       )}
@@ -97,7 +98,9 @@ const CaseStudyBlockView: Component<{ block: CaseStudyBlock }> = (props) => (
           <For each={b().items}>
             {(m) => (
               <div class="rounded-2xl border border-border bg-surface p-5">
-                <p class="font-display text-3xl text-primary tabular-nums">{m.value}</p>
+                <p data-count="true" class="font-display text-3xl text-primary tabular-nums">
+                  {m.value}
+                </p>
                 <p class="mt-1 text-sm font-semibold text-fg">{m.label}</p>
                 <p class="mt-1 text-xs text-fg-muted">{m.detail}</p>
               </div>
@@ -108,46 +111,27 @@ const CaseStudyBlockView: Component<{ block: CaseStudyBlock }> = (props) => (
     </Match>
 
     <Match when={props.block.type === "architecture" ? props.block : null}>
-      {(b) => (
-        <div class="space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-          <p class="font-mono text-xs text-[var(--color-accent)]">{b().caption}</p>
-          <div class="grid gap-3 md:grid-cols-3">
-            <For each={b().layers}>
-              {(layer) => (
-                <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4">
-                  <p class="font-display text-lg text-[var(--color-fg)]">{layer.name}</p>
-                  <p class="mt-1 text-xs leading-relaxed text-[var(--color-fg-muted)]">
-                    {layer.role}
-                  </p>
-                  <div class="mt-3 flex flex-wrap gap-1.5">
-                    <For each={layer.tools}>{(t) => <span class="tech-badge">{t}</span>}</For>
-                  </div>
-                </div>
-              )}
-            </For>
-          </div>
-        </div>
-      )}
+      {(b) => <LayeredDiagram caption={b().caption} layers={b().layers} />}
     </Match>
 
     <Match when={props.block.type === "comparison" ? props.block : null}>
       {(b) => (
-        <div class="overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div class="overflow-x-auto rounded-2xl border border-border bg-surface">
           <table class="w-full min-w-[540px] border-collapse text-left text-sm">
             <thead>
-              <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface-raised)] font-mono text-xs text-[var(--color-accent)]">
-                <th class="px-4 py-3">{b().headers[0]}</th>
-                <th class="px-4 py-3">{b().headers[1]}</th>
-                <th class="px-4 py-3">{b().headers[2]}</th>
+              <tr class="border-b border-border bg-surface-raised font-mono text-xs uppercase tracking-wider text-fg-muted">
+                <th class="px-4 py-3 font-medium">{b().headers[0]}</th>
+                <th class="px-4 py-3 font-medium">{b().headers[1]}</th>
+                <th class="px-4 py-3 font-medium text-accent">{b().headers[2]}</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-[var(--color-border)]">
+            <tbody class="divide-y divide-border">
               <For each={b().rows}>
                 {(row) => (
-                  <tr>
-                    <td class="px-4 py-3 font-medium text-[var(--color-fg)]">{row[0]}</td>
-                    <td class="px-4 py-3 text-[var(--color-fg-muted)]">{row[1]}</td>
-                    <td class="px-4 py-3 text-[var(--color-success)]">{row[2]}</td>
+                  <tr class="transition-colors hover:bg-surface-raised/50">
+                    <td class="px-4 py-3 font-medium text-fg">{row[0]}</td>
+                    <td class="px-4 py-3 text-fg-muted">{row[1]}</td>
+                    <td class="px-4 py-3 font-medium text-success">{row[2]}</td>
                   </tr>
                 )}
               </For>
@@ -169,27 +153,34 @@ const CaseStudyBlockView: Component<{ block: CaseStudyBlock }> = (props) => (
 
     <Match when={props.block.type === "timeline" ? props.block : null}>
       {(b) => (
-        <div class="space-y-3">
+        <ol class="space-y-3">
           <For each={b().steps}>
-            {(step) => (
-              <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-                <p class="font-mono text-xs text-[var(--color-accent)]">{step.phase}</p>
-                <p class="mt-1 font-display text-lg text-[var(--color-fg)]">{step.title}</p>
-                <p class="mt-1 text-sm text-[var(--color-fg-muted)]">{step.outcome}</p>
-              </div>
+            {(step, idx) => (
+              <li class="flex gap-4 rounded-2xl border border-border bg-surface p-5">
+                <span class="grid size-9 shrink-0 place-items-center rounded-full border border-border-strong bg-bg font-mono text-xs font-semibold text-accent tabular-nums">
+                  {String(idx() + 1).padStart(2, "0")}
+                </span>
+                <div class="min-w-0">
+                  <p class="font-mono text-xs uppercase tracking-wider text-fg-subtle">
+                    {step.phase}
+                  </p>
+                  <p class="mt-1 font-display text-lg text-fg">{step.title}</p>
+                  <p class="mt-1 text-sm leading-relaxed text-fg-muted">{step.outcome}</p>
+                </div>
+              </li>
             )}
           </For>
-        </div>
+        </ol>
       )}
     </Match>
 
     <Match when={props.block.type === "callout" ? props.block : null}>
       {(b) => (
-        <div class="rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface-raised)]/70 p-5">
-          <p class="font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]">
+        <div class="rounded-2xl border border-border-strong bg-surface-raised/70 p-5">
+          <p class="font-mono text-xs uppercase tracking-wider text-accent">
             {b().title}
           </p>
-          <p class="mt-2 text-sm leading-relaxed text-[var(--color-fg)]">{b().body}</p>
+          <p class="mt-2 text-sm leading-relaxed text-fg">{b().body}</p>
         </div>
       )}
     </Match>
@@ -419,27 +410,23 @@ const ProjectPageDetail: Component<{ data: ProjectPageCopy }> = (props) => (
       </div>
     </section>
 
-    <section class="space-y-4 border-t border-[var(--color-border)] pt-8">
-      <h2 class="font-display text-2xl text-[var(--color-fg)]">{props.data.architectureTitle}</h2>
-      <div class="grid gap-4 md:grid-cols-3">
-        <For each={props.data.architectureNodes}>
-          {(node) => (
-            <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-              <p class="font-display text-lg text-[var(--color-fg)]">{node.label}</p>
-              <p class="mt-2 text-sm text-[var(--color-fg-muted)]">{node.description}</p>
-            </div>
-          )}
-        </For>
-      </div>
+    <section class="space-y-4 border-t border-border pt-8">
+      <h2 class="font-display text-2xl text-fg">{props.data.architectureTitle}</h2>
+      <LayeredDiagram
+        layers={props.data.architectureNodes.map((node) => ({
+          name: node.label,
+          role: node.description,
+        }))}
+      />
     </section>
 
-    <section class="space-y-3 border-t border-[var(--color-border)] pt-8">
-      <h2 class="font-display text-2xl text-[var(--color-fg)]">{props.data.learningsTitle}</h2>
-      <ul class="space-y-2 text-sm text-[var(--color-fg-muted)]">
+    <section class="space-y-3 border-t border-border pt-8">
+      <h2 class="font-display text-2xl text-fg">{props.data.learningsTitle}</h2>
+      <ul class="space-y-2 text-sm text-fg-muted">
         <For each={props.data.learnings}>
           {(item) => (
             <li class="flex gap-2.5">
-              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-primary)]" />
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
               <span>{item}</span>
             </li>
           )}
@@ -456,6 +443,7 @@ export const ProjectDetailView: Component<{ projectId: ProjectId }> = (props) =>
   const linksCopy = () => getProjectLinksCopy(lang());
   const shared = () => PROJECTS_SHARED[props.projectId];
   const entry = () => getProjectCopy(lang(), props.projectId);
+  const art = () => PROJECT_ART[props.projectId];
 
   const idx = () => PROJECT_ORDER.indexOf(props.projectId);
   const prevId = () =>
@@ -483,23 +471,42 @@ export const ProjectDetailView: Component<{ projectId: ProjectId }> = (props) =>
         </a>
       </div>
 
-      <header class="section-enter mt-6 space-y-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="rounded-full bg-surface-raised px-3 py-1 font-mono text-xs text-fg-muted">
-            {shared().kind === "case-study"
-              ? linksCopy().caseStudyBadge
-              : linksCopy().projectPageBadge}
-          </span>
-          <span class="font-mono text-xs text-fg-subtle">
-            {linksCopy().periodLabel}: {getProjectPeriod(props.projectId, lang())}
-          </span>
+      <header class="section-enter mt-6 grid gap-6 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="rounded-full bg-surface-raised px-3 py-1 font-mono text-xs text-fg-muted">
+              {shared().kind === "case-study"
+                ? linksCopy().caseStudyBadge
+                : linksCopy().projectPageBadge}
+            </span>
+            <span class="font-mono text-xs text-fg-subtle">
+              {linksCopy().periodLabel}: {getProjectPeriod(props.projectId, lang())}
+            </span>
+          </div>
+
+          <h1 class="text-display text-fg">
+            {entry().title}
+          </h1>
+          <p class="text-lg text-fg-muted">{entry().subtitle}</p>
+          <TechList items={getProjectStack(props.projectId, lang())} />
         </div>
 
-        <h1 class="text-display text-fg">
-          {entry().title}
-        </h1>
-        <p class="text-lg text-fg-muted">{entry().subtitle}</p>
-        <TechList items={getProjectStack(props.projectId, lang())} />
+        <div
+          class="flex items-center justify-center overflow-clip rounded-2xl border border-border p-6"
+          style={{
+            background: `var(--color-tile-${art().tile})`,
+          }}
+        >
+          <img
+            src={withBase(art().file)}
+            alt=""
+            width={280}
+            height={184}
+            loading="eager"
+            decoding="async"
+            class="tile-illustration h-40 w-full max-w-[260px] object-contain"
+          />
+        </div>
       </header>
 
       <div class="mt-12">

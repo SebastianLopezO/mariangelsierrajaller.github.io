@@ -252,4 +252,22 @@ export const PauseIcon = (props: IconProps) => (
   </Svg>
 );
 
+export const ArrowDownUpIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="m3 16 4 4 4-4" />
+    <path d="M7 20V4" />
+    <path d="m21 8-4-4-4 4" />
+    <path d="M17 4v16" />
+  </Svg>
+);
+
+export const ArrowLeftRightIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M8 3 4 7l4 4" />
+    <path d="M4 7h16" />
+    <path d="m16 21 4-4-4-4" />
+    <path d="M20 17H4" />
+  </Svg>
+);
+
 
