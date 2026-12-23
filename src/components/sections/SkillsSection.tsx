@@ -14,6 +14,13 @@ const LANGUAGE_PROFICIENCY: Record<SpokenLanguageFact["id"], number> = {
   ko: 25,
 };
 
+const SKILL_TILES: Record<SkillGroupId, string> = {
+  erpFinance: "sky",
+  dataAnalytics: "mint",
+  automationCode: "lilac",
+  engineeringOps: "peach",
+};
+
 export const SkillsSection: Component = () => {
   const { lang, copy } = useLanguage();
   const { role } = useRole();
@@ -32,17 +39,16 @@ export const SkillsSection: Component = () => {
       eyebrow={skillsCopy().eyebrow}
       title={skillsCopy().title}
       subtitle={skillsCopy().subtitle}
-      surface="base"
     >
       <div class="mb-8 flex flex-wrap gap-2">
         <button
           type="button"
           aria-pressed={selectedGroup() === "all"}
           onClick={() => setSelectedGroup("all")}
-          class={`min-h-[36px] whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+          class={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
             selectedGroup() === "all"
-              ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-              : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg)]"
+              ? "bg-primary text-on-primary"
+              : "bg-surface-raised text-fg-muted hover:text-fg"
           }`}
         >
           {lang() === "es" ? "Todas las áreas" : "All Domains"}
@@ -54,10 +60,10 @@ export const SkillsSection: Component = () => {
               type="button"
               aria-pressed={selectedGroup() === groupId}
               onClick={() => setSelectedGroup(groupId)}
-              class={`min-h-[36px] whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+              class={`min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
                 selectedGroup() === groupId
-                  ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                  : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg)]"
+                  ? "bg-primary text-on-primary"
+                  : "bg-surface-raised text-fg-muted hover:text-fg"
               }`}
             >
               {skillsCopy().groups[groupId].title}
@@ -66,34 +72,41 @@ export const SkillsSection: Component = () => {
         </For>
       </div>
 
-      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div class="enter-each grid gap-6 md:grid-cols-2">
         <For each={visibleGroups()}>
           {(groupId) => {
             const group = () => skillsCopy().groups[groupId];
             return (
-              <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 hover-glow">
-                <h3 class="font-display text-xl text-[var(--color-fg)]">{group().title}</h3>
-                <p class="mt-1 font-mono text-xs text-[var(--color-accent)]">
-                  {group().tagline}
-                </p>
+              <article class="overflow-clip rounded-2xl border border-border bg-surface">
+                <div
+                  class="px-6 py-4"
+                  style={{
+                    background: `var(--color-tile-${SKILL_TILES[groupId]})`,
+                  }}
+                >
+                  <h3 class="font-display text-xl text-fg">{group().title}</h3>
+                  <p class="mt-0.5 font-mono text-xs text-fg-muted">
+                    {group().tagline}
+                  </p>
+                </div>
 
-                <ul class="mt-5 space-y-4">
+                <ul class="space-y-4 p-6">
                   <For each={group().items}>
                     {(skill) => (
                       <li>
                         <div class="flex items-center justify-between text-sm">
-                          <span class="font-medium text-[var(--color-fg)]">{skill.name}</span>
-                          <span class="font-mono text-xs text-[var(--color-accent)]">
+                          <span class="font-medium text-fg">{skill.name}</span>
+                          <span class="font-mono text-xs text-fg-subtle tabular-nums">
                             {skill.level}%
                           </span>
                         </div>
-                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--color-surface-raised)]">
+                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-raised">
                           <div
-                            class="h-full rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]"
+                            class="bar-grow h-full rounded-full bg-primary"
                             style={{ width: `${skill.level}%` }}
                           />
                         </div>
-                        <p class="mt-1 text-xs text-[var(--color-fg-subtle)]">{skill.context}</p>
+                        <p class="mt-1 text-xs text-fg-subtle">{skill.context}</p>
                       </li>
                     )}
                   </For>
@@ -105,16 +118,16 @@ export const SkillsSection: Component = () => {
       </div>
 
       {/* Soft Skills & Spoken Languages */}
-      <div class="mt-10 grid gap-6 lg:grid-cols-2 lg:items-start">
-        <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 hover-glow">
-          <h3 class="font-display text-xl text-[var(--color-fg)]">
+      <div class="enter-each mt-10 grid gap-6 border-t border-border pt-10 lg:grid-cols-2 lg:items-start">
+        <div class="rounded-2xl border border-border bg-surface p-6">
+          <h3 class="font-display text-xl text-fg">
             {skillsCopy().softSkillsTitle}
           </h3>
           <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
             <For each={skillsCopy().softSkills}>
               {(soft) => (
-                <li class="flex items-start gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)]/60 px-3 py-2.5 text-xs leading-snug text-[var(--color-fg)]">
-                  <CheckIcon size={14} class="mt-0.5 shrink-0 text-[var(--color-primary)]" />
+                <li class="flex items-start gap-2.5 rounded-xl border border-border bg-bg p-3 text-sm leading-snug text-fg">
+                  <CheckIcon size={15} class="mt-0.5 shrink-0 text-accent" />
                   <span>{soft}</span>
                 </li>
               )}
@@ -122,34 +135,34 @@ export const SkillsSection: Component = () => {
           </ul>
         </div>
 
-        <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 hover-glow">
-          <h3 class="font-display text-xl text-[var(--color-fg)]">
+        <div class="rounded-2xl border border-border bg-surface p-6">
+          <h3 class="font-display text-xl text-fg">
             {skillsCopy().languagesTitle}
           </h3>
-          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+          <dl class="mt-4 grid gap-3 sm:grid-cols-2">
             <For each={PROFILE.spokenLanguages}>
               {(spoken) => {
                 const label = () => skillsCopy().spokenLanguages[spoken.id];
                 const pct = LANGUAGE_PROFICIENCY[spoken.id];
                 return (
-                  <li class="space-y-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)]/70 px-4 py-3 text-sm">
+                  <div class="space-y-2 rounded-xl border border-border bg-bg p-4">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="font-medium text-[var(--color-fg)]">{label().name}</span>
-                      <span class="shrink-0 whitespace-nowrap rounded-full border border-[var(--color-primary)]/40 bg-[var(--color-primary-soft)] px-2.5 py-0.5 font-mono text-xs text-[var(--color-accent)]">
+                      <dt class="text-sm font-semibold text-fg">{label().name}</dt>
+                      <dd class="shrink-0 whitespace-nowrap rounded-full bg-surface-raised px-2.5 py-0.5 font-mono text-xs text-fg-muted">
                         {label().level}
-                      </span>
+                      </dd>
                     </div>
-                    <div class="h-1 overflow-hidden rounded-full bg-[var(--color-surface-raised)]">
+                    <div class="h-1 overflow-hidden rounded-full bg-surface-raised">
                       <div
-                        class="h-full rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]"
+                        class="bar-grow h-full rounded-full bg-primary"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                  </li>
+                  </div>
                 );
               }}
             </For>
-          </ul>
+          </dl>
         </div>
       </div>
     </Section>
