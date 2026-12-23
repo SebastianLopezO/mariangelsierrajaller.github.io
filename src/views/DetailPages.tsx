@@ -124,7 +124,7 @@ export const DetailItemView: Component<{
     <>
       <ValleySkyline />
       <article class="mx-auto max-w-5xl px-5 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-24">
-      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-fg-muted">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-fg-muted">
         <a
           href={withRoleQuery(buildHomePath(lang(), role()), undefined, locked())}
           class="inline-flex min-h-11 items-center gap-1.5 transition-colors hover:text-fg"
@@ -132,13 +132,15 @@ export const DetailItemView: Component<{
           <ArrowLeftIcon size={14} />
           <span>{ui().backToPortfolio}</span>
         </a>
-        <span class="text-border-strong">/</span>
-        <a
-          href={buildDetailIndexPath(lang(), props.collection, role(), locked())}
-          class="inline-flex min-h-11 items-center transition-colors hover:text-fg"
-        >
-          {ui().backToCollection}
-        </a>
+        <span class="inline-flex items-center gap-2">
+          <span aria-hidden="true" class="text-border-strong">/</span>
+          <a
+            href={buildDetailIndexPath(lang(), props.collection, role(), locked())}
+            class="inline-flex min-h-11 items-center transition-colors hover:text-fg"
+          >
+            {ui().backToCollection}
+          </a>
+        </span>
       </div>
 
       <header class="section-enter mt-6 space-y-4">

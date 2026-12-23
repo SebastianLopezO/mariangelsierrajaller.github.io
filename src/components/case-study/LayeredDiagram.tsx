@@ -1,5 +1,5 @@
 import { For, Show, type Component } from "solid-js";
-import { ArrowDownUpIcon, ArrowLeftRightIcon } from "@/components/ui/icons";
+import { ArrowDownIcon, ArrowRightIcon } from "@/components/ui/icons";
 
 export interface LayeredDiagramLayer {
   readonly name: string;
@@ -13,8 +13,8 @@ interface LayeredDiagramProps {
 }
 
 /**
- * Accessible architecture flow rendered as ordered HTML columns with directional connectors.
- * Columns stack vertically on mobile and flow horizontally on desktop, matching MyPortfolio's editorial case study diagrams.
+ * Accessible architecture flow rendered as ordered HTML columns with unidirectional directional connectors.
+ * Columns stack vertically on mobile (downward flow) and horizontally on desktop (left-to-right flow).
  */
 export const LayeredDiagram: Component<LayeredDiagramProps> = (props) => (
   <figure
@@ -38,8 +38,8 @@ export const LayeredDiagram: Component<LayeredDiagramProps> = (props) => (
                 aria-hidden="true"
                 class="absolute -top-7 left-1/2 -translate-x-1/2 text-accent lg:top-1/2 lg:-left-8 lg:translate-x-0 lg:-translate-y-1/2"
               >
-                <ArrowDownUpIcon size={18} class="lg:hidden" />
-                <ArrowLeftRightIcon size={18} class="hidden lg:block" />
+                <ArrowDownIcon size={18} class="lg:hidden" />
+                <ArrowRightIcon size={18} class="hidden lg:block" />
               </span>
             </Show>
 
@@ -54,7 +54,11 @@ export const LayeredDiagram: Component<LayeredDiagramProps> = (props) => (
             <Show when={layer.tools && layer.tools.length > 0}>
               <div class="mt-4 flex flex-wrap gap-1.5 border-t border-border pt-3">
                 <For each={layer.tools}>
-                  {(tool) => <span class="tech-badge">{tool}</span>}
+                  {(tool) => (
+                    <span class="rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-xs leading-snug text-fg-muted">
+                      {tool}
+                    </span>
+                  )}
                 </For>
               </div>
             </Show>

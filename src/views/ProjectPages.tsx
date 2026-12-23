@@ -46,7 +46,7 @@ const CodeBlockCard: Component<{ title: string; language: string; snippet: strin
   };
 
   return (
-    <div class="overflow-hidden rounded-2xl border border-border bg-surface">
+    <div class="scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-surface">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-raised px-4 py-2.5 font-mono text-xs text-fg">
         <span class="min-w-0 flex-1 break-words">{props.title}</span>
         <div class="flex shrink-0 items-center gap-3">
@@ -284,7 +284,7 @@ export const ProjectsIndexView: Component = () => {
                       alt=""
                       width={240}
                       height={152}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       class="tile-illustration h-32 w-full max-w-[220px] object-contain"
                     />
@@ -454,7 +454,7 @@ export const ProjectDetailView: Component<{ projectId: ProjectId }> = (props) =>
     <>
       <ValleySkyline />
       <article class="mx-auto max-w-5xl px-5 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-24">
-      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-fg-muted">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-fg-muted">
         <a
           href={withRoleQuery(buildHomePath(lang(), role()), undefined, locked())}
           class="inline-flex min-h-11 items-center gap-1.5 transition-colors hover:text-fg"
@@ -462,13 +462,15 @@ export const ProjectDetailView: Component<{ projectId: ProjectId }> = (props) =>
           <ArrowLeftIcon size={14} />
           <span>{linksCopy().backToPortfolio}</span>
         </a>
-        <span class="text-border-strong">/</span>
-        <a
-          href={buildProjectsIndexPath(lang(), role(), locked())}
-          class="inline-flex min-h-11 items-center transition-colors hover:text-fg"
-        >
-          {linksCopy().backToProjects}
-        </a>
+        <span class="inline-flex items-center gap-2">
+          <span aria-hidden="true" class="text-border-strong">/</span>
+          <a
+            href={buildProjectsIndexPath(lang(), role(), locked())}
+            class="inline-flex min-h-11 items-center transition-colors hover:text-fg"
+          >
+            {linksCopy().backToProjects}
+          </a>
+        </span>
       </div>
 
       <header class="section-enter mt-6 grid gap-6 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">

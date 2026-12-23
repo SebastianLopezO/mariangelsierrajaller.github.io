@@ -64,7 +64,7 @@ export const ExperienceSection: Component = () => {
                       alt=""
                       width={180}
                       height={180}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       class="record-art record-art-hangs h-44 w-44 shrink-0 object-contain"
                     />

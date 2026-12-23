@@ -254,7 +254,7 @@ export const ResumeSection: Component = () => {
                 alt={activeCopy().previewAlt}
                 width={816}
                 height={1056}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 draggable={false}
                 class="resume-sheet block h-auto w-full transition-transform duration-300 group-hover:scale-[1.01]"

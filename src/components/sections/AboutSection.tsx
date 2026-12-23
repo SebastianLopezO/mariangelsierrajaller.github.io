@@ -278,7 +278,7 @@ export const AboutSection: Component = () => {
                       alt=""
                       width={136}
                       height={136}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       class="record-art h-28 w-28 shrink-0 object-contain"
                     />

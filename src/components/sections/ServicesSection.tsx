@@ -104,7 +104,7 @@ export const ServicesSection: Component = () => {
                         alt=""
                         width={80}
                         height={80}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         class="h-full w-full object-contain"
                       />

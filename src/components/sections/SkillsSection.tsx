@@ -313,7 +313,7 @@ export const SkillsSection: Component = () => {
                           alt=""
                           width={128}
                           height={128}
-                          loading="lazy"
+                          loading="eager"
                           decoding="async"
                           draggable={false}
                           class="record-art size-28 object-contain"
@@ -413,7 +413,7 @@ export const SkillsSection: Component = () => {
                     alt=""
                     width={56}
                     height={56}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     class="size-14 shrink-0 object-contain"
                   />

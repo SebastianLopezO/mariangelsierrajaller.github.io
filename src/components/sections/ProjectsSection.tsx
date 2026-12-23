@@ -112,7 +112,7 @@ export const ProjectsSection: Component = () => {
                 alt=""
                 width={280}
                 height={180}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 class="tile-illustration h-36 w-full max-w-[260px] object-contain sm:h-40"
               />
@@ -230,7 +230,7 @@ export const ProjectsSection: Component = () => {
                       alt=""
                       width={240}
                       height={152}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       class="tile-illustration h-32 w-full max-w-[220px] object-contain"
                     />
