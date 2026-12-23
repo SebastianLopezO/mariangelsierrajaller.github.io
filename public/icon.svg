@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#141619"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="1.5"/>
+  <text x="31" y="43" text-anchor="middle" font-family="Georgia, 'DM Serif Text', serif" font-size="28" fill="#f5f5f5">MS</text>
+  <circle cx="51" cy="13" r="4.5" fill="#9dbdff"/>
+</svg>

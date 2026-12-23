@@ -19,6 +19,8 @@
     "check:links": "bun scripts/check-links.mjs",
     "generate:og": "bun scripts/generate-og.mjs",
     "generate:cv": "bun scripts/render-resumes.mjs",
+    "generate:icons": "bun scripts/generate-icons.mjs",
+    "generate:illustrations": "bun scripts/render-illustrations.mjs",
     "verify": "bun run check:contrast && bun run typecheck && bun run lint && bun run build && bun run test && bun run test:dist && bun run check:links"
   },
   "dependencies": {
