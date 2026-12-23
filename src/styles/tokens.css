@@ -1,47 +1,136 @@
+/*
+ * Design tokens for Mariangel Sierra Jaller's portfolio v2.0.
+ * Every color is declared once with light-dark(light, dark): the page defaults to dark and the
+ * theme toggle pins light or dark (<html data-theme>, globals.css), so components never hardcode a theme.
+ * The interface is monochrome editorial — ink on paper or paper on ink — while color lives in
+ * soft pastel/deep tile layers, categorical data visualizations, and one cobalt accent.
+ * scripts/check-contrast.mjs validates both themes against WCAG AAA (7:1) for text.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Surfaces, from page ground to raised layers, and their hairlines. */
+  --color-bg: light-dark(oklch(0.99 0.002 250), oklch(0.16 0 0));
+  --color-surface: light-dark(oklch(0.965 0.003 250), oklch(0.2 0 0));
+  --color-surface-raised: light-dark(oklch(0.935 0.004 250), oklch(0.245 0 0));
+  --color-border: light-dark(oklch(0.9 0.004 250), oklch(0.3 0 0));
+  --color-border-strong: light-dark(oklch(0.6 0.008 250), oklch(0.56 0 0));
+
+  /* Text, from display headings to mono captions. */
+  --color-fg: light-dark(oklch(0.2 0.006 260), oklch(0.97 0 0));
+  --color-fg-muted: light-dark(oklch(0.37 0.008 260), oklch(0.84 0 0));
+  --color-fg-subtle: light-dark(oklch(0.41 0.008 260), oklch(0.79 0 0));
+
+  /* Action ink: primary actions are crisp monochrome ink pills. */
+  --color-primary: light-dark(oklch(0.2 0.006 260), oklch(0.97 0 0));
+  --color-primary-hover: light-dark(oklch(0.34 0.008 260), oklch(0.88 0 0));
+  --color-on-primary: light-dark(oklch(0.99 0.002 250), oklch(0.16 0 0));
+
+  /* Single cobalt accent for active marks, subtle highlights, and focus rings. */
+  --color-accent: light-dark(oklch(0.45 0.2 264), oklch(0.8 0.1 264));
+  --color-ring: light-dark(oklch(0.55 0.2 264), oklch(0.72 0.14 264));
+
+  /* Semantic feedback colors, tuned to AAA in both themes. */
+  --color-success: light-dark(oklch(0.42 0.1 152), oklch(0.8 0.15 155));
+  --color-warning: light-dark(oklch(0.43 0.09 70), oklch(0.85 0.14 85));
+  --color-danger: light-dark(oklch(0.45 0.16 27), oklch(0.79 0.14 25));
+
+  /* Fixed ink and paper for fixed-hue badges or print-like sheets. */
+  --color-ink: oklch(0.2 0.006 260);
+  --color-paper: oklch(0.99 0.002 250);
+
+  /* Chart & category palette: cobalt first, then mint, amber, lilac, and neutrals. */
+  --color-chart-1: light-dark(oklch(0.45 0.2 264), oklch(0.72 0.14 264));
+  --color-chart-2: light-dark(oklch(0.58 0.11 170), oklch(0.78 0.12 170));
+  --color-chart-3: light-dark(oklch(0.64 0.15 60), oklch(0.78 0.13 70));
+  --color-chart-4: light-dark(oklch(0.55 0.15 300), oklch(0.74 0.12 300));
+  --color-chart-5: light-dark(oklch(0.62 0.01 250), oklch(0.7 0 0));
+  --color-chart-6: light-dark(oklch(0.78 0.006 250), oklch(0.45 0 0));
+
+  /* Three editorial type voices: DM Serif Text, IBM Plex Sans, Source Code Pro. */
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Serif Text", "DM Serif Text Fallback", ui-serif, Georgia, serif;
+  --font-mono: "Source Code Pro", "Source Code Pro Fallback", ui-monospace, monospace;
+
+  --text-display: clamp(1.85rem, 1.2rem + 3vw, 3.85rem);
+  --text-display--line-height: 1.08;
+  --text-heading: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  --text-heading--line-height: 1.15;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+  /* Smallest readable metadata (dates, labels, chips) stays >= 13px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+
+  /* Wide viewports earn wider grids, not wider empty margins. */
+  --container-page: clamp(72rem, 82vw, 96rem);
+
+  /* Soft, tactile radii. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-2xl: 2.5rem;
+
+  --shadow-card:
+    0 1px 2px light-dark(oklch(0 0 0 / 0.05), oklch(0 0 0 / 0.4)),
+    0 18px 40px -24px light-dark(oklch(0.2 0.02 260 / 0.28), oklch(0 0 0 / 0.7));
+  --shadow-glow:
+    0 1px 2px light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.4)),
+    0 24px 60px -30px light-dark(oklch(0.2 0.02 260 / 0.35), oklch(0 0 0 / 0.8));
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-fade-up: fade-up 0.5s var(--ease-emphasized) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
 :root {
-  color-scheme: dark;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 400ms;
+  --section-py: clamp(3.5rem, 2.5rem + 3.2vw, 6rem);
+  --header-height: 4.5rem;
+  --screen-py: clamp(2rem, 5svh, 4rem);
+  /* Soft tint helpers derived from accent/primary via color-mix. */
+  --color-primary-soft: color-mix(in oklch, var(--color-primary) 10%, transparent);
+  --color-accent-soft: color-mix(in oklch, var(--color-accent) 12%, transparent);
+}
 
-  /* Core surfaces (Charcoal & Deep Slate) */
-  --color-bg: #131622;
-  --color-surface: #1b2032;
-  --color-surface-raised: #262d45;
-  --color-surface-overlay: rgba(27, 32, 50, 0.86);
+/* Tokens read from inline styles must always be emitted in CSS. */
+@theme static {
+  /* Pastel paper tiles in light mode, deep muted nocturnal tones in dark mode. */
+  --color-tile-sky: light-dark(oklch(0.93 0.035 240), oklch(0.27 0.035 240));
+  --color-tile-mint: light-dark(oklch(0.93 0.04 170), oklch(0.27 0.035 170));
+  --color-tile-peach: light-dark(oklch(0.93 0.04 55), oklch(0.28 0.035 55));
+  --color-tile-lilac: light-dark(oklch(0.93 0.035 300), oklch(0.27 0.035 300));
+  --color-tile-butter: light-dark(oklch(0.95 0.05 95), oklch(0.29 0.035 95));
+  --color-tile-rose: light-dark(oklch(0.93 0.035 10), oklch(0.27 0.035 10));
+  --color-tile-sage: light-dark(oklch(0.93 0.03 135), oklch(0.27 0.03 135));
+  --color-tile-stone: light-dark(oklch(0.935 0.006 250), oklch(0.25 0.004 250));
 
-  /* Borders */
-  --color-border: #364266;
-  --color-border-strong: #6e89b8;
+  /* Categorical visualization lines for Journey transit map & radar. */
+  --color-viz-erp: oklch(0.6 0.16 255.1);
+  --color-viz-finance: oklch(0.6 0.128 163.1);
+  --color-viz-data: oklch(0.6 0.17 40.1);
+  --color-viz-engineering: oklch(0.6 0.15 286.8);
+  --color-viz-biomedical: oklch(0.6 0.17 0.8);
 
-  /* Foregrounds (Icy Blue & Crisp White) */
-  --color-fg: #f0f7ff;
-  --color-fg-muted: #cbe4fb;
-  --color-fg-subtle: #a8ccf0;
-
-  /* Brand & Interactive (Azure & Sky Blue) */
-  --color-primary: #5ca3ff;
-  --color-primary-hover: #78b7ff;
-  --color-on-primary: #0b0e17;
-
-  --color-accent: #67c6f5;
-  --color-accent-soft: rgba(103, 198, 245, 0.14);
-  --color-primary-soft: rgba(92, 163, 255, 0.14);
-
-  /* Focus ring & status */
-  --color-ring: #4face5;
-  --color-danger: #ff8a8a;
-  --color-success: #5ce6a0;
-  --color-warning: #ffd166;
-  --color-whatsapp: #25d366;
-  --color-on-whatsapp: #07190e;
-
-  /* Typography */
-  --font-display: "DM Serif Text", "DM Serif Text Fallback", Georgia, serif;
-  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, sans-serif;
-  --font-mono: "Source Code Pro", "Source Code Pro Fallback", ui-monospace, SFMono-Regular, monospace;
-
-  /* Motion & Layout */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 150ms;
-  --dur-base: 240ms;
-  --dur-slow: 420ms;
-  --header-height: 4rem;
+  /* Ordinal cobalt ramp for proficiency levels and evolution matrix. */
+  --color-level-1: light-dark(oklch(0.74 0.09 264), oklch(0.42 0.1 264));
+  --color-level-2: light-dark(oklch(0.54 0.16 264), oklch(0.6 0.13 264));
+  --color-level-3: light-dark(oklch(0.45 0.17 264), oklch(0.72 0.12 264));
+  --color-level-4: light-dark(oklch(0.36 0.15 264), oklch(0.86 0.07 264));
 }

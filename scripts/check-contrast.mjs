@@ -1,60 +1,106 @@
-import fs from "node:fs";
-import path from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { contrastRatio, extractRootTokens } from "./lib/color.mjs";
+import { contrastRatio, parseColor, rgbToHex } from "./lib/color.mjs";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const tokensPath = path.resolve(__dirname, "../src/styles/tokens.css");
-const css = fs.readFileSync(tokensPath, "utf8");
-const tokens = extractRootTokens(css);
+const TOKENS_PATH = fileURLToPath(
+  new URL("../src/styles/tokens.css", import.meta.url),
+);
 
-const checks = [
-  ["--color-fg", "--color-bg", 7.0, "AAA body text on bg"],
-  ["--color-fg", "--color-surface", 7.0, "AAA body text on surface"],
-  ["--color-fg", "--color-surface-raised", 7.0, "AAA body text on surface-raised"],
-  ["--color-fg-muted", "--color-bg", 7.0, "AAA muted text on bg"],
-  ["--color-fg-muted", "--color-surface", 7.0, "AAA muted text on surface"],
-  ["--color-fg-muted", "--color-surface-raised", 7.0, "AAA muted text on surface-raised"],
-  ["--color-fg-subtle", "--color-bg", 4.5, "AA subtle text on bg"],
-  ["--color-fg-subtle", "--color-surface", 4.5, "AA subtle text on surface"],
-  ["--color-fg-subtle", "--color-surface-raised", 4.5, "AA subtle text on surface-raised"],
-  ["--color-primary", "--color-bg", 4.5, "AA primary link on bg"],
-  ["--color-primary", "--color-surface", 4.5, "AA primary link on surface"],
-  ["--color-primary-hover", "--color-bg", 7.0, "AAA hover primary on bg"],
-  ["--color-accent", "--color-bg", 7.0, "AAA accent on bg"],
-  ["--color-accent", "--color-surface", 7.0, "AAA accent on surface"],
-  ["--color-on-primary", "--color-primary", 7.0, "AAA text on primary button"],
-  ["--color-on-primary", "--color-primary-hover", 7.0, "AAA text on primary hover button"],
-  ["--color-on-whatsapp", "--color-whatsapp", 7.0, "AAA text on WhatsApp button"],
-  ["--color-danger", "--color-bg", 4.5, "AA danger text on bg"],
-  ["--color-danger", "--color-surface", 4.5, "AA danger text on surface"],
-  ["--color-success", "--color-bg", 7.0, "AAA success text on bg"],
-  ["--color-warning", "--color-bg", 7.0, "AAA warning text on bg"],
-  ["--color-border-strong", "--color-bg", 3.0, "AA non-text border-strong on bg"],
-  ["--color-border-strong", "--color-surface", 3.0, "AA non-text border-strong on surface"],
-  ["--color-border-strong", "--color-surface-raised", 3.0, "AA non-text border-strong on surface-raised"],
-  ["--color-ring", "--color-bg", 3.0, "AA focus ring on bg"],
+// Every text token meets WCAG AAA (7:1) on every surface it appears on, across both light and dark themes.
+export const CONTRAST_PAIRS = [
+  ["fg", ["bg", "surface", "surface-raised"], 7],
+  ["fg-muted", ["bg", "surface", "surface-raised"], 7],
+  ["fg-subtle", ["bg", "surface", "surface-raised"], 7],
+  ["primary", ["bg", "surface", "surface-raised"], 7],
+  ["accent", ["bg", "surface"], 7],
+  ["on-primary", ["primary", "primary-hover"], 7],
+  ["danger", ["bg", "surface"], 7],
+  ["success", ["bg", "surface"], 7],
+  ["warning", ["bg", "surface"], 7],
+  ["border-strong", ["bg", "surface", "surface-raised"], 3],
+  ["ring", ["bg", "surface"], 3],
+  ...["sky", "mint", "peach", "lilac", "butter", "rose", "sage", "stone"].flatMap(
+    (tile) => [
+      ["fg", [`tile-${tile}`], 7],
+      ["fg-muted", [`tile-${tile}`], 7],
+    ],
+  ),
+  ...["erp", "finance", "data", "engineering", "biomedical"].map((line) => [
+    `viz-${line}`,
+    ["bg", "surface"],
+    3,
+  ]),
+  ...[1, 2, 3, 4].map((level) => [`level-${level}`, ["bg", "surface"], 2]),
+  ["bg", ["level-2", "level-3", "level-4"], 4.5],
+  ["fg", ["level-1"], 4.5],
 ];
 
-let failed = 0;
-for (const [fg, bg, min, label] of checks) {
-  const fgHex = tokens[fg];
-  const bgHex = tokens[bg];
-  if (!fgHex || !bgHex) {
-    console.error(`MISSING token for check "${label}": ${fg}=${fgHex}, ${bg}=${bgHex}`);
-    failed++;
-    continue;
+export const THEMES = ["light", "dark"];
+
+/** Resolve light-dark(light, dark) for the requested theme; plain values serve both. */
+const pick = (value, theme) => {
+  const match = value.match(/^light-dark\(\s*(.+?)\s*,\s*(.+)\s*\)$/);
+  return match ? match[theme === "dark" ? 2 : 1].trim() : value;
+};
+
+export function readTokens(
+  css = readFileSync(TOKENS_PATH, "utf8"),
+  theme = "light",
+) {
+  const declarations = new Map();
+  for (const match of css.matchAll(/--color-([\w-]+):\s*([^;]+);/g)) {
+    if (match[1] !== "*" && !match[2].trim().startsWith("color-mix(")) {
+      declarations.set(match[1], match[2].trim());
+    }
   }
-  const ratio = contrastRatio(fgHex, bgHex);
-  const pass = ratio >= min;
-  const tag = pass ? "PASS" : "FAIL";
-  console.log(`${tag} [${ratio.toFixed(2)}:1 >= ${min.toFixed(1)}:1] ${label} (${fg} on ${bg})`);
-  if (!pass) failed++;
+  const resolve = (name, depth = 0) => {
+    const value = declarations.get(name);
+    if (value === undefined) throw new Error(`Unknown token: ${name}`);
+    const alias = value.match(/^var\(--color-([\w-]+)\)$/);
+    if (alias && depth < 10) return resolve(alias[1], depth + 1);
+    return pick(value, theme);
+  };
+  return Object.fromEntries(
+    [...declarations.keys()].map((name) => [name, resolve(name)]),
+  );
 }
 
-if (failed > 0) {
-  console.error(`\n${failed} contrast check(s) failed.`);
-  process.exit(1);
+export function checkContrast(css = readFileSync(TOKENS_PATH, "utf8")) {
+  const results = [];
+  for (const theme of THEMES) {
+    const tokens = readTokens(css, theme);
+    for (const [foreground, backgrounds, minimum] of CONTRAST_PAIRS) {
+      for (const background of backgrounds) {
+        const ratio = contrastRatio(tokens[foreground], tokens[background]);
+        results.push({
+          theme,
+          foreground,
+          background,
+          minimum,
+          ratio,
+          pass: ratio >= minimum,
+          tokens,
+        });
+      }
+    }
+  }
+  return results;
 }
 
-console.log(`\nAll ${checks.length} WCAG contrast checks passed.`);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const results = checkContrast();
+  const failures = results.filter((result) => !result.pass);
+  for (const r of results) {
+    const fgHex = rgbToHex(parseColor(r.tokens[r.foreground]));
+    const bgHex = rgbToHex(parseColor(r.tokens[r.background]));
+    const tag = r.pass ? "PASS" : "FAIL";
+    console.log(
+      `${tag} [${r.theme}] [${r.ratio.toFixed(2)}:1 >= ${r.minimum.toFixed(1)}:1] ${r.foreground} (${fgHex}) on ${r.background} (${bgHex})`,
+    );
+  }
+  if (failures.length > 0) {
+    console.error(`\n${failures.length} contrast pair(s) below the minimum.`);
+    process.exit(1);
+  }
+  console.log(`\nAll ${results.length} dual-theme WCAG contrast checks passed.`);
+}
