@@ -18,6 +18,7 @@ import {
   withRoleQuery,
 } from "@/lib/paths";
 import { TechList } from "@/components/ui/TechList";
+import { ValleySkyline } from "@/components/valley/ValleySkyline";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 
 export const DetailIndexView: Component<{ collection: DetailCollection }> = (props) => {
@@ -29,7 +30,9 @@ export const DetailIndexView: Component<{ collection: DetailCollection }> = (pro
   const ui = () => getDetailUiCopy(lang());
 
   return (
-    <div class="container-page pt-[calc(var(--header-height)+2rem)] pb-16 sm:pt-[calc(var(--header-height)+3rem)] sm:pb-24">
+    <>
+      <ValleySkyline />
+      <div class="container-page pt-8 pb-16 sm:pt-10 sm:pb-24">
       <a
         href={withRoleQuery(buildHomePath(lang(), role()), undefined, locked())}
         class="inline-flex min-h-11 items-center gap-2 font-mono text-xs text-fg-muted transition-colors hover:text-fg"
@@ -92,6 +95,7 @@ export const DetailIndexView: Component<{ collection: DetailCollection }> = (pro
         </For>
       </div>
     </div>
+    </>
   );
 };
 
@@ -117,7 +121,9 @@ export const DetailItemView: Component<{
   };
 
   return (
-    <article class="mx-auto max-w-5xl px-5 pt-[calc(var(--header-height)+2rem)] pb-16 sm:px-6 sm:pt-[calc(var(--header-height)+3rem)] sm:pb-24">
+    <>
+      <ValleySkyline />
+      <article class="mx-auto max-w-5xl px-5 pt-8 pb-16 sm:px-6 sm:pt-10 sm:pb-24">
       <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-fg-muted">
         <a
           href={withRoleQuery(buildHomePath(lang(), role()), undefined, locked())}
@@ -254,5 +260,6 @@ export const DetailItemView: Component<{
         </a>
       </nav>
     </article>
+    </>
   );
 };

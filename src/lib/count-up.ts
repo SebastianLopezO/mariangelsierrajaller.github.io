@@ -54,7 +54,8 @@ export function countUpFigures(): () => void {
   if (
     typeof IntersectionObserver === "undefined" ||
     typeof window === "undefined" ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    (typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   ) {
     return () => undefined;
   }

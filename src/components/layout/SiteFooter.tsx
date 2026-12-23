@@ -18,6 +18,8 @@ import {
   PhoneBrandIcon,
 } from "./BrandIcons";
 import { ArrowUpIcon } from "@/components/ui/icons";
+import { ValleySky } from "@/components/valley/ValleySky";
+import { ValleyStreet } from "@/components/valley/ValleyStreet";
 
 const FOOTER_SECTIONS: readonly SectionId[] = [
   "about",
@@ -42,8 +44,9 @@ export const SiteFooter: Component = () => {
   return (
     <footer
       data-testid="site-footer"
-      class="relative isolate overflow-x-clip pt-16 pb-24 sm:pb-20"
+      class="relative isolate overflow-x-clip pt-16 pb-24 sm:pb-0"
     >
+      <ValleySky area="footer" />
       <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0">
         <div class="container-page">
           <span class="block border-t border-border" />
@@ -180,6 +183,8 @@ export const SiteFooter: Component = () => {
           </button>
         </div>
       </div>
+
+      <ValleyStreet class="mt-10" />
     </footer>
   );
 };

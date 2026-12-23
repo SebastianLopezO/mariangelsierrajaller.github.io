@@ -7,6 +7,8 @@ import { withBase } from "@/lib/base";
 import { ArrowRightIcon, FileTextIcon } from "@/components/ui/icons";
 import { RoleSwitcher } from "@/components/layout/RoleSwitcher";
 import { TechList } from "@/components/ui/TechList";
+import { HeroValley } from "@/components/valley/HeroValley";
+import { ValleySky } from "@/components/valley/ValleySky";
 
 export const HeroSection: Component = () => {
   const { lang, copy } = useLanguage();
@@ -51,10 +53,11 @@ export const HeroSection: Component = () => {
       id="hero"
       data-testid="section-home"
       aria-labelledby="hero-title"
-      class="relative isolate overflow-x-clip pt-[calc(var(--header-height)+1.75rem)] pb-8 md:pt-[calc(var(--header-height)+3rem)] md:pb-12"
+      class="relative isolate overflow-x-clip pt-[calc(var(--header-height)+1.25rem)] md:pt-[calc(var(--header-height)+2rem)]"
     >
-      <div data-testid="hero-copy" class="container-page">
-        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 md:pb-8">
+      <ValleySky area="hero" />
+      <div data-testid="hero-copy" class="hero-copy container-page pb-4 md:pb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 md:pb-7">
           <p class="font-mono text-xs tracking-wider text-fg-subtle">
             {hero().badge}
           </p>
@@ -105,7 +108,7 @@ export const HeroSection: Component = () => {
         </div>
 
         {/* Two-column editorial introduction and actions */}
-        <div class="mt-6 grid gap-x-12 gap-y-5 md:mt-9 lg:grid-cols-2 xl:gap-x-20">
+        <div class="mt-5 grid gap-x-12 gap-y-4 md:mt-8 lg:grid-cols-2 xl:gap-x-20">
           <div class="space-y-5">
             <p
               data-testid="hero-headline"
@@ -158,29 +161,7 @@ export const HeroSection: Component = () => {
         </div>
       </div>
 
-      {/* Subtle architectural valley contour anchoring the first viewport */}
-      <div aria-hidden="true" class="container-page mt-10 md:mt-14">
-        <svg
-          viewBox="0 0 1200 72"
-          fill="none"
-          preserveAspectRatio="none"
-          class="h-12 w-full text-border md:h-16"
-        >
-          <path
-            d="M0 58 C120 34, 210 18, 340 36 C460 52, 560 12, 690 26 C810 38, 930 16, 1060 30 C1120 36, 1165 44, 1200 40"
-            stroke="currentColor"
-            stroke-width="1.25"
-            opacity="0.7"
-          />
-          <path
-            d="M0 66 C180 48, 310 56, 480 42 C630 30, 770 54, 940 38 C1050 28, 1135 46, 1200 52"
-            stroke="var(--color-accent)"
-            stroke-width="1"
-            opacity="0.35"
-          />
-          <line x1="0" y1="71" x2="1200" y2="71" stroke="currentColor" stroke-width="1" />
-        </svg>
-      </div>
+      <HeroValley />
     </section>
   );
 };
