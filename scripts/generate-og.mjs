@@ -95,28 +95,17 @@ const OG_CARDS = [
 
 function buildSvg({ kicker, title, subtitle }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#131622"/>
-      <stop offset="60%" stop-color="#1B2032"/>
-      <stop offset="100%" stop-color="#262D45"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#5CA3FF"/>
-      <stop offset="100%" stop-color="#67C6F5"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <circle cx="1020" cy="140" r="240" fill="#5CA3FF" fill-opacity="0.12"/>
-  <circle cx="180" cy="540" r="210" fill="#67C6F5" fill-opacity="0.1"/>
-  <rect x="64" y="64" width="1072" height="502" rx="28" fill="none" stroke="#364266" stroke-width="2"/>
-  <rect x="96" y="108" width="10" height="44" rx="5" fill="url(#accent)"/>
-  <text x="124" y="138" fill="#67C6F5" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="2.5">${escapeXml(kicker)}</text>
-  <text x="96" y="265" fill="#F0F7FF" font-family="Georgia, serif" font-size="60">${escapeXml(title)}</text>
-  <text x="96" y="340" fill="#CBE4FB" font-family="Segoe UI, Arial, sans-serif" font-size="27">${escapeXml(subtitle.slice(0, 74))}</text>
-  ${subtitle.length > 74 ? `<text x="96" y="382" fill="#CBE4FB" font-family="Segoe UI, Arial, sans-serif" font-size="27">${escapeXml(subtitle.slice(74))}</text>` : ""}
-  <rect x="96" y="458" width="220" height="4" rx="2" fill="url(#accent)"/>
-  <text x="96" y="505" fill="#A8CCF0" font-family="Consolas, monospace" font-size="22">mariangelsierrajaller.github.io</text>
+  <rect width="1200" height="630" fill="#0d0d0d"/>
+  <rect x="56" y="56" width="1088" height="518" rx="28" fill="#161616" stroke="#2e2e2e" stroke-width="1.5"/>
+  <path d="M56 500 C240 462, 410 478, 600 454 C780 432, 960 468, 1144 446" fill="none" stroke="#2e2e2e" stroke-width="1.5"/>
+  <path d="M56 520 C270 494, 460 510, 680 486 C860 466, 1020 496, 1144 484" fill="none" stroke="#9dbdff" stroke-width="1.2" stroke-opacity="0.4"/>
+  <rect x="96" y="108" width="6" height="36" rx="3" fill="#9dbdff"/>
+  <text x="118" y="133" fill="#9dbdff" font-family="ui-monospace, Consolas, monospace" font-size="18" font-weight="600" letter-spacing="2.2">${escapeXml(kicker)}</text>
+  <text x="96" y="254" fill="#f5f5f5" font-family="Georgia, serif" font-size="62">${escapeXml(title)}</text>
+  <text x="96" y="330" fill="#cacaca" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="26">${escapeXml(subtitle.slice(0, 74))}</text>
+  ${subtitle.length > 74 ? `<text x="96" y="370" fill="#cacaca" font-family="ui-sans-serif, system-ui, Arial, sans-serif" font-size="26">${escapeXml(subtitle.slice(74))}</text>` : ""}
+  <line x1="96" y1="446" x2="296" y2="446" stroke="#f5f5f5" stroke-width="2"/>
+  <text x="96" y="502" fill="#bababa" font-family="ui-monospace, Consolas, monospace" font-size="21">mariangelsierrajaller.github.io</text>
 </svg>`;
 }
 
