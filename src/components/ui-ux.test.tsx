@@ -121,6 +121,14 @@ describe("UX/UI visual layout, overlap, menu, and language integrity", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(container.querySelector("#mobile-nav-drawer")).toBeNull();
     expect(document.activeElement).toBe(toggle);
+    expect(container.querySelector('[data-testid="reading-progress"]')).not.toBeNull();
+
+    const themeBtn = container.querySelector('[data-testid="theme-toggle"]') as HTMLButtonElement;
+    expect(themeBtn).not.toBeNull();
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
   it("aligns Hero CTA labels with their hash destinations and localizes stack pills", () => {
@@ -144,7 +152,7 @@ describe("UX/UI visual layout, overlap, menu, and language integrity", () => {
       expect(projectsCta?.textContent?.toLowerCase()).not.toContain("conversación");
       expect(resumeCta?.textContent?.toLowerCase()).toMatch(/currículum|cv/);
       expect(contactCta?.textContent?.toLowerCase()).toMatch(/contáctame|conversación/);
-      expect(container.querySelector(".hex-frame")).not.toBeNull();
+      expect(container.querySelector('[data-testid="hero-portrait"]')).not.toBeNull();
       // Credential pills should not be absolutely positioned over the portrait ring
       expect(container.querySelectorAll('[class*="-top-2"][class*="right-0"]').length).toBe(0);
       unmount();

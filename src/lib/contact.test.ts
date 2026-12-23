@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildMailtoHref, buildWhatsappHref, validateContact } from "./contact";
+import {
+  buildMailtoHref,
+  buildWebmailHref,
+  buildWhatsappHref,
+  validateContact,
+} from "./contact";
 import { SITE } from "@/content/shared/site";
 
 describe("contact form helpers", () => {
@@ -41,7 +46,7 @@ describe("contact form helpers", () => {
     ).toBe(false);
   });
 
-  it("builds mailto and WhatsApp links targeting Mariangel's real contact channels", () => {
+  it("builds mailto, webmail, and WhatsApp links targeting Mariangel's real contact channels", () => {
     const payload = {
       name: "Carlos Pérez",
       email: "carlos@org.co",
@@ -54,9 +59,18 @@ describe("contact form helpers", () => {
     expect(decodeURIComponent(mailto)).toContain("Carlos Pérez");
     expect(decodeURIComponent(mailto)).toContain("Analista de Datos");
 
+    const gmail = buildWebmailHref("gmail", payload, "es");
+    expect(gmail.startsWith("https://mail.google.com/mail/?")).toBe(true);
+    expect(gmail).toContain(encodeURIComponent(SITE.email));
+
+    const outlook = buildWebmailHref("outlook", payload, "en");
+    expect(outlook.startsWith("https://outlook.live.com/mail/0/deeplink/compose?")).toBe(true);
+    expect(outlook).toContain(encodeURIComponent(SITE.email));
+
     const wa = buildWhatsappHref(payload, "en");
     expect(wa.startsWith(`https://wa.me/${SITE.whatsappNumber}?text=`)).toBe(true);
     expect(decodeURIComponent(wa)).toContain("New message from your web portfolio");
     expect(decodeURIComponent(wa)).toContain("carlos@org.co");
   });
 });
+
