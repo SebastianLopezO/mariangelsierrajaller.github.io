@@ -26,30 +26,46 @@ export const TestimonialsSection: Component = () => {
       eyebrow={testCopy().eyebrow}
       title={testCopy().title}
       subtitle={testCopy().subtitle}
-      surface="alt"
     >
-      <div class="mb-8 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/85 p-4 text-center">
-          <p class="font-display text-2xl text-[var(--color-primary)]">
-            {TESTIMONIAL_ORDER.length}
-          </p>
-          <p class="mt-1 text-xs text-[var(--color-fg-muted)]">
+      {/* Compact horizontal hairline-divided stats strip matching MyPortfolio */}
+      <dl
+        data-testid="testimonials-stats"
+        class="enter-each mb-9 grid max-w-3xl grid-cols-3 gap-0"
+      >
+        <div class="flex flex-col-reverse items-start justify-end gap-1 pr-3 sm:pr-8">
+          <dt class="text-xs leading-snug text-fg-muted sm:text-sm">
             {testCopy().statsLabels.total}
-          </p>
+          </dt>
+          <dd
+            data-count="true"
+            class="font-display text-3xl text-primary tabular-nums md:text-4xl"
+          >
+            {TESTIMONIAL_ORDER.length}
+          </dd>
         </div>
-        <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/85 p-4 text-center">
-          <p class="font-display text-2xl text-[var(--color-primary)]">{collaborationCount}</p>
-          <p class="mt-1 text-xs text-[var(--color-fg-muted)]">
+        <div class="flex flex-col-reverse items-start justify-end gap-1 border-l border-border px-3 sm:px-8">
+          <dt class="text-xs leading-snug text-fg-muted sm:text-sm">
             {testCopy().statsLabels.collaboration}
-          </p>
+          </dt>
+          <dd
+            data-count="true"
+            class="font-display text-3xl text-primary tabular-nums md:text-4xl"
+          >
+            {collaborationCount}
+          </dd>
         </div>
-        <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/85 p-4 text-center">
-          <p class="font-display text-2xl text-[var(--color-primary)]">{academicCount}</p>
-          <p class="mt-1 text-xs text-[var(--color-fg-muted)]">
+        <div class="flex flex-col-reverse items-start justify-end gap-1 border-l border-border px-3 sm:px-8">
+          <dt class="text-xs leading-snug text-fg-muted sm:text-sm">
             {testCopy().statsLabels.academic}
-          </p>
+          </dt>
+          <dd
+            data-count="true"
+            class="font-display text-3xl text-primary tabular-nums md:text-4xl"
+          >
+            {academicCount}
+          </dd>
         </div>
-      </div>
+      </dl>
 
       <Carousel
         items={TESTIMONIAL_ORDER}
@@ -61,34 +77,35 @@ export const TestimonialsSection: Component = () => {
           const shared = TESTIMONIALS_SHARED[id];
           const item = () => testCopy().items[id];
           return (
-            <figure class="relative flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/90 p-6 hover-glow">
+            <figure
+              data-testid={`testimonial-card-${id}`}
+              class="flex w-full flex-col justify-between rounded-xl border border-border bg-surface p-6"
+            >
               <div>
-                <div class="mb-3 flex items-center justify-between gap-2">
-                  <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-                    <QuoteIcon size={15} />
-                  </span>
-                  <span class="shrink-0 font-mono text-xs text-[var(--color-fg-subtle)]">
+                <div class="flex items-center justify-between gap-3">
+                  <QuoteIcon size={22} class="shrink-0 text-primary" />
+                  <span class="shrink-0 font-mono text-xs text-fg-subtle">
                     {shared.date}
                   </span>
                 </div>
 
-                <div class="mb-4">
-                  <span class="inline-block rounded-lg border border-[var(--color-primary)]/40 bg-[var(--color-primary-soft)] px-2.5 py-1 font-mono text-xs leading-snug text-[var(--color-accent)]">
+                <div class="mt-3 mb-4">
+                  <span class="inline-block rounded-full border border-accent/40 px-3 py-0.5 text-xs text-accent">
                     {item().highlight}
                   </span>
                 </div>
 
-                <blockquote class="text-sm italic leading-relaxed text-[var(--color-fg-muted)]">
+                <blockquote class="text-sm leading-relaxed text-fg-muted">
                   “{item().quote}”
                 </blockquote>
               </div>
 
-              <figcaption class="mt-5 border-t border-[var(--color-border)] pt-4">
-                <p class="font-display text-base text-[var(--color-fg)]">
+              <figcaption class="mt-6 border-t border-border pt-4">
+                <p class="font-semibold text-fg">
                   {getTestimonialName(id, lang())}
                 </p>
-                <p class="text-xs font-medium text-[var(--color-primary)]">{item().role}</p>
-                <p class="text-xs text-[var(--color-fg-subtle)]">
+                <p class="text-sm text-fg-muted">{item().role}</p>
+                <p class="mt-1 text-xs text-fg-subtle">
                   {item().organization} · {item().relationship}
                 </p>
               </figcaption>

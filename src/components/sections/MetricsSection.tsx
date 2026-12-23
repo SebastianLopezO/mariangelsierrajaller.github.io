@@ -21,17 +21,16 @@ export const MetricsSection: Component = () => {
       eyebrow={metricsCopy().eyebrow}
       title={metricsCopy().title}
       subtitle={metricsCopy().subtitle}
-      surface="alt"
     >
       <div class="mb-8 flex flex-wrap gap-2">
         <button
           type="button"
           aria-pressed={selectedGroup() === "all"}
           onClick={() => setSelectedGroup("all")}
-          class={`min-h-[36px] whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+          class={`min-h-[36px] min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
             selectedGroup() === "all"
-              ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-              : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg)]"
+              ? "bg-primary text-on-primary"
+              : "bg-surface-raised text-fg-muted hover:text-fg"
           }`}
         >
           {lang() === "es" ? "Todos los indicadores" : "All Indicators"}
@@ -43,10 +42,10 @@ export const MetricsSection: Component = () => {
               type="button"
               aria-pressed={selectedGroup() === groupId}
               onClick={() => setSelectedGroup(groupId)}
-              class={`min-h-[36px] whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+              class={`min-h-[36px] min-h-11 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
                 selectedGroup() === groupId
-                  ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                  : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-fg)]"
+                  ? "bg-primary text-on-primary"
+                  : "bg-surface-raised text-fg-muted hover:text-fg"
               }`}
             >
               {metricsCopy().groups[groupId].title}
@@ -55,38 +54,39 @@ export const MetricsSection: Component = () => {
         </For>
       </div>
 
-      <div class="grid gap-6 md:grid-cols-2">
+      <div class="enter-each grid gap-6 md:grid-cols-2">
         <For each={visibleGroups()}>
           {(groupId) => {
             const group = () => metricsCopy().groups[groupId];
             return (
-              <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/90 p-6 hover-glow">
-                <h3 class="font-display text-xl text-[var(--color-fg)]">{group().title}</h3>
-                <p class="mt-1 font-mono text-xs text-[var(--color-accent)]">
+              <article class="rounded-2xl border border-border bg-surface p-6">
+                <h3 class="font-display text-xl text-fg">{group().title}</h3>
+                <p class="mt-1 font-mono text-xs text-fg-subtle">
                   {group().subtitle}
                 </p>
 
-                <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <dl class="mt-5 grid gap-x-6 gap-y-2 sm:grid-cols-2">
                   <For each={group().items}>
                     {(item) => (
-                      <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-                        <div
-                          aria-hidden="true"
-                          class="mb-2.5 h-1 w-8 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-accent)]"
-                        />
-                        <p class="font-display text-2xl text-[var(--color-primary)]">
+                      <div class="flex flex-col-reverse justify-end gap-1 border-t border-border py-4">
+                        <dt class="space-y-0.5">
+                          <span class="block text-sm font-semibold text-fg">
+                            {item.label}
+                          </span>
+                          <span class="block text-xs leading-relaxed text-fg-muted">
+                            {item.detail}
+                          </span>
+                        </dt>
+                        <dd
+                          data-count="true"
+                          class="font-display text-3xl text-primary tabular-nums"
+                        >
                           {item.value}
-                        </p>
-                        <p class="mt-1 text-xs font-semibold text-[var(--color-fg)]">
-                          {item.label}
-                        </p>
-                        <p class="mt-1 text-xs leading-relaxed text-[var(--color-fg-muted)]">
-                          {item.detail}
-                        </p>
+                        </dd>
                       </div>
                     )}
                   </For>
-                </div>
+                </dl>
               </article>
             );
           }}
