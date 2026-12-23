@@ -1,4 +1,5 @@
 import { createSignal, For, Show, type Component } from "solid-js";
+import type { ProjectId } from "@/types/content";
 import { useLanguage } from "@/context/language";
 import { useRole } from "@/context/role";
 import { getRoleConfig } from "@/content/roles";
@@ -8,27 +9,78 @@ import { orderedProjectsForRole } from "@/lib/role-view";
 import { buildProjectPath, buildProjectsIndexPath } from "@/lib/paths";
 import { Section } from "@/components/layout/Section";
 import { TechList } from "@/components/ui/TechList";
-import { ArrowRightIcon, LayersIcon } from "@/components/ui/icons";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BarChartIcon,
+  CodeIcon,
+  CpuIcon,
+  DatabaseIcon,
+  LayersIcon,
+  ShieldCheckIcon,
+} from "@/components/ui/icons";
 
 type FilterMode = "all" | "admin" | "tech";
+
+const FILTER_MODES: readonly FilterMode[] = ["all", "admin", "tech"];
+
+const PROJECT_TILES: Record<ProjectId, string> = {
+  netsuiteEtlPipeline: "sky",
+  financialBiSuite: "mint",
+  procurementInventoryControl: "peach",
+  treasuryAuditAutomation: "lilac",
+  clinicalBioengineering: "rose",
+  academicEngineeringSuite: "sage",
+};
+
+const PROJECT_ICONS: Record<ProjectId, Component<{ size?: number; class?: string }>> = {
+  netsuiteEtlPipeline: DatabaseIcon,
+  financialBiSuite: BarChartIcon,
+  procurementInventoryControl: LayersIcon,
+  treasuryAuditAutomation: ShieldCheckIcon,
+  clinicalBioengineering: CpuIcon,
+  academicEngineeringSuite: CodeIcon,
+};
 
 export const ProjectsSection: Component = () => {
   const { lang, copy } = useLanguage();
   const { role, locked } = useRole();
   const [filter, setFilter] = createSignal<FilterMode>("all");
+  const tabRefs: Partial<Record<FilterMode, HTMLButtonElement>> = {};
 
   const projCopy = () => copy().projects;
   const featuredId = () => getRoleConfig(role()).featuredProject;
+  const allProjects = () => orderedProjectsForRole(role());
 
-  const filteredProjects = () => {
-    const all = orderedProjectsForRole(role());
-    const f = filter();
-    if (f === "all") return all;
-    return all.filter((p) => p.roleAffinity === f || p.roleAffinity === "both");
+  const countFor = (mode: FilterMode) => {
+    if (mode === "all") return allProjects().length;
+    return allProjects().filter((p) => p.roleAffinity === mode || p.roleAffinity === "both").length;
   };
 
-  const featuredShared = () => orderedProjectsForRole(role())[0];
+  const filteredProjects = () => {
+    const f = filter();
+    if (f === "all") return allProjects();
+    return allProjects().filter((p) => p.roleAffinity === f || p.roleAffinity === "both");
+  };
+
+  const featuredShared = () => allProjects()[0];
   const featuredSummary = () => getProjectSummary(lang(), featuredShared().id);
+
+  const onTabKeyDown = (event: KeyboardEvent) => {
+    const idx = FILTER_MODES.indexOf(filter());
+    const nextMap: Record<string, number> = {
+      ArrowRight: idx + 1,
+      ArrowLeft: idx - 1,
+      Home: 0,
+      End: FILTER_MODES.length - 1,
+    };
+    const next = nextMap[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const target = FILTER_MODES[(next + FILTER_MODES.length) % FILTER_MODES.length];
+    setFilter(target);
+    tabRefs[target]?.focus();
+  };
 
   return (
     <Section
@@ -36,35 +88,42 @@ export const ProjectsSection: Component = () => {
       eyebrow={projCopy().eyebrow}
       title={projCopy().title}
       subtitle={projCopy().subtitle}
-      surface="base"
+      layout="wide"
     >
-      {/* Featured Case Study Spotlight */}
-      <article class="mb-10 rounded-3xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-6 sm:p-8 hover-glow">
+      {/* Featured Case Study Tile */}
+      <article
+        data-featured="true"
+        data-testid="projects-featured"
+        class="section-enter tile-surface relative overflow-clip rounded-2xl border border-border p-6 sm:p-8"
+        style={{
+          background: `var(--color-tile-${PROJECT_TILES[featuredShared().id]})`,
+        }}
+      >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="whitespace-nowrap rounded-full bg-[var(--color-primary)] px-3 py-1 font-mono text-xs font-semibold text-[var(--color-on-primary)]">
+            <span class="whitespace-nowrap rounded-full bg-primary px-3 py-1 font-mono text-xs font-semibold text-on-primary">
               {projCopy().featuredLabel}
             </span>
-            <span class="whitespace-nowrap rounded-full border border-[var(--color-border)] bg-[var(--color-surface-raised)] px-3 py-1 font-mono text-xs text-[var(--color-accent)]">
+            <span class="whitespace-nowrap rounded-full bg-bg/85 px-3 py-1 font-mono text-xs text-fg-muted">
               {featuredShared().kind === "case-study"
                 ? projCopy().caseStudyBadge
                 : projCopy().projectPageBadge}
             </span>
           </div>
-          <span class="font-mono text-xs text-[var(--color-fg-subtle)]">
+          <span class="font-mono text-xs text-fg-muted">
             {getProjectPeriod(featuredShared().id, lang())}
           </span>
         </div>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_0.6fr] lg:items-center">
           <div>
-            <h3 class="font-display text-2xl text-[var(--color-fg)] sm:text-3xl">
+            <h3 class="text-heading text-fg">
               {featuredSummary().title}
             </h3>
-            <p class="mt-2 text-base font-medium text-[var(--color-primary)]">
+            <p class="mt-2 text-base font-medium text-fg">
               {featuredSummary().subtitle}
             </p>
-            <p class="mt-3 text-sm leading-relaxed text-[var(--color-fg-muted)] sm:text-base">
+            <p class="mt-3 max-w-2xl text-sm leading-relaxed text-fg-muted sm:text-base">
               {featuredSummary().summary}
             </p>
             <div class="mt-5">
@@ -72,32 +131,34 @@ export const ProjectsSection: Component = () => {
             </div>
           </div>
 
-          <div class="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg)]/80 p-5">
+          <div class="flex flex-col justify-between gap-5 rounded-xl border border-border bg-bg/90 p-5 shadow-card">
             <div>
-              <p class="font-display text-3xl text-[var(--color-accent)]">
+              <p data-count="true" class="font-display text-3xl text-fg tabular-nums sm:text-4xl">
                 {featuredSummary().impactMetric.value}
               </p>
-              <p class="mt-1 text-xs leading-relaxed text-[var(--color-fg-muted)]">
+              <p class="mt-1.5 text-xs leading-relaxed text-fg-muted">
                 {featuredSummary().impactMetric.label}
               </p>
             </div>
             <a
               href={buildProjectPath(lang(), featuredShared().slug, role(), locked())}
-              class="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-hover)]"
+              data-testid="projects-featured-cta"
+              class="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:translate-y-px"
             >
               <span>{projCopy().viewCaseLabel}</span>
-              <ArrowRightIcon size={15} />
+              <ArrowRightIcon size={16} />
             </a>
           </div>
         </div>
       </article>
 
-      {/* Filter Bar + All Link */}
-      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      {/* Filter Bar + All Projects Link */}
+      <div class="mt-10 mb-6 flex flex-wrap items-center justify-between gap-4 md:mt-12">
         <div
-          role="group"
+          role="tablist"
           aria-label="Filter projects"
-          class="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1 text-xs sm:rounded-full"
+          onKeyDown={onTabKeyDown}
+          class="flex flex-wrap gap-2"
         >
           <For
             each={[
@@ -108,16 +169,29 @@ export const ProjectsSection: Component = () => {
           >
             {(tab) => (
               <button
+                ref={(el) => {
+                  tabRefs[tab.id] = el;
+                }}
                 type="button"
+                role="tab"
+                aria-selected={filter() === tab.id}
                 aria-pressed={filter() === tab.id}
+                tabindex={filter() === tab.id ? 0 : -1}
                 onClick={() => setFilter(tab.id)}
-                class={`min-h-[36px] whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium transition ${
+                class={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors ${
                   filter() === tab.id
-                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                    : "text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]"
+                    ? "bg-primary text-on-primary"
+                    : "bg-surface-raised text-fg-muted hover:text-fg"
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span
+                  class={`font-mono text-xs ${
+                    filter() === tab.id ? "text-on-primary/70" : "text-fg-subtle"
+                  }`}
+                >
+                  {countFor(tab.id)}
+                </span>
               </button>
             )}
           </For>
@@ -125,16 +199,16 @@ export const ProjectsSection: Component = () => {
 
         <a
           href={buildProjectsIndexPath(lang(), role(), locked())}
-          class="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap py-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]"
+          class="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border-strong px-5 text-sm font-semibold text-fg transition-colors hover:bg-surface-raised"
         >
           <span>{projCopy().viewAllLabel}</span>
-          <ArrowRightIcon size={14} />
+          <ArrowRightIcon size={15} />
         </a>
       </div>
 
-      {/* Symmetrical Project Cards Grid */}
+      {/* Symmetrical Project Tiles Grid */}
       <div
-        class={`grid gap-6 md:grid-cols-2 ${
+        class={`enter-each grid gap-5 md:grid-cols-2 ${
           filteredProjects().length === 4
             ? ""
             : filteredProjects().length === 5
@@ -146,6 +220,7 @@ export const ProjectsSection: Component = () => {
           {(shared, idx) => {
             const summary = () => getProjectSummary(lang(), shared.id);
             const isFeatured = () => shared.id === featuredId();
+            const Icon = PROJECT_ICONS[shared.id];
             const spanClass = () => {
               if (filteredProjects().length !== 5) return "";
               if (idx() < 2) return "lg:col-span-3";
@@ -153,48 +228,55 @@ export const ProjectsSection: Component = () => {
             };
             return (
               <article
-                class={`flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 hover-glow ${spanClass()}`}
+                class={`record-card tile-surface relative flex flex-col justify-between overflow-clip rounded-2xl border border-border bg-surface ${spanClass()}`}
               >
                 <div>
-                  <div class="flex items-start justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--color-accent)]">
-                      <LayersIcon size={14} class="shrink-0" />
+                  <div
+                    class="flex items-center justify-between gap-3 px-5 py-4"
+                    style={{
+                      background: `var(--color-tile-${PROJECT_TILES[shared.id]})`,
+                    }}
+                  >
+                    <span class="inline-flex items-center gap-2 font-mono text-xs text-fg">
+                      <Icon size={16} class="tile-illustration shrink-0" />
                       <span>{summary().category}</span>
                     </span>
                     <Show when={isFeatured()}>
-                      <span class="shrink-0 whitespace-nowrap rounded-full bg-[var(--color-primary-soft)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--color-primary)]">
+                      <span class="shrink-0 whitespace-nowrap rounded-full bg-bg/85 px-2.5 py-0.5 font-mono text-xs text-fg-muted">
                         {projCopy().featuredLabel}
                       </span>
                     </Show>
                   </div>
 
-                  <h3 class="mt-4 font-display text-xl text-[var(--color-fg)]">
-                    {summary().title}
-                  </h3>
-                  <p class="mt-2 text-sm leading-relaxed text-[var(--color-fg-muted)]">
-                    {summary().summary}
-                  </p>
+                  <div class="p-5 sm:p-6">
+                    <h3 class="font-display text-xl leading-snug text-fg">
+                      <a
+                        href={buildProjectPath(lang(), shared.slug, role(), locked())}
+                        class="record-link pr-6"
+                      >
+                        {summary().title}
+                      </a>
+                    </h3>
+                    <p class="mt-2.5 text-sm leading-relaxed text-fg-muted">
+                      {summary().summary}
+                    </p>
 
-                  <div class="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)]/70 px-3.5 py-2.5">
-                    <span class="font-display text-lg text-[var(--color-accent)]">
-                      {summary().impactMetric.value}
-                    </span>
-                    <span class="text-xs text-[var(--color-fg-muted)]">
-                      {summary().impactMetric.label}
-                    </span>
+                    <div class="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 border-t border-border pt-3.5">
+                      <span class="font-display text-xl text-fg tabular-nums">
+                        {summary().impactMetric.value}
+                      </span>
+                      <span class="text-xs text-fg-muted">
+                        {summary().impactMetric.label}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div class="mt-5 space-y-4">
+                <div class="space-y-4 px-5 pb-5 sm:px-6 sm:pb-6">
                   <TechList items={summary().tags} limit={4} />
-                  <div class="border-t border-[var(--color-border)] pt-2">
-                    <a
-                      href={buildProjectPath(lang(), shared.slug, role(), locked())}
-                      class="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap py-1.5 font-mono text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)]"
-                    >
-                      <span>{projCopy().viewCaseLabel}</span>
-                      <ArrowRightIcon size={13} />
-                    </a>
+                  <div class="flex items-center justify-between border-t border-border pt-3.5 text-sm font-semibold text-fg">
+                    <span>{projCopy().viewCaseLabel}</span>
+                    <ArrowUpRightIcon size={17} class="record-arrow text-fg-muted" />
                   </div>
                 </div>
               </article>
