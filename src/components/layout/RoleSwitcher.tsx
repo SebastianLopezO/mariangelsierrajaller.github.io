@@ -15,7 +15,7 @@ export const RoleSwitcher: Component = () => {
       <nav
         data-role-switcher
         aria-label={copy().ui.roleSwitcherLabel}
-        class="inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] p-0.5 text-xs"
+        class="inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-surface p-1 text-xs"
       >
         <For each={ROLE_IDS}>
           {(target) => {
@@ -25,10 +25,10 @@ export const RoleSwitcher: Component = () => {
                 href={buildHomePath(lang(), target)}
                 aria-current={active() ? "page" : undefined}
                 title={copy().ui.roleLabels[target].description}
-                class={`rounded-full px-3 py-1 font-medium transition whitespace-nowrap ${
+                class={`inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3.5 py-1 font-medium transition-colors ${
                   active()
-                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] shadow-sm"
-                    : "text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]"
+                    ? "bg-primary text-on-primary"
+                    : "text-fg-muted hover:text-fg"
                 }`}
               >
                 {labelFor(target)}

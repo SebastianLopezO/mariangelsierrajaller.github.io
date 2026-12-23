@@ -40,65 +40,78 @@ export const SiteFooter: Component = () => {
   });
 
   return (
-    <footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)]/70 pt-14 pb-24 sm:pb-20">
-      <div class="mx-auto max-w-6xl px-5 sm:px-6">
-        <div class="grid gap-10 md:grid-cols-4">
-          <div class="space-y-4 md:col-span-2">
-            <div class="flex items-center gap-3">
-              <span class="grid h-10 w-10 shrink-0 place-items-center hex-frame bg-[var(--color-primary)] font-mono text-xs font-bold text-[var(--color-on-primary)]">
-                MS
-              </span>
-              <div>
-                <p class="font-display text-xl text-[var(--color-fg)]">{PROFILE.fullName}</p>
-                <p class="font-mono text-xs text-[var(--color-accent)]">
-                  {PROFILE.location.city}, {PROFILE.location.country}
-                </p>
-              </div>
-            </div>
-            <p class="max-w-md text-sm leading-relaxed text-[var(--color-fg-muted)]">
-              {copy().ui.footer.tagline}
-            </p>
-            <div class="flex items-center gap-3 pt-1">
+    <footer
+      data-testid="site-footer"
+      class="relative isolate overflow-x-clip pt-16 pb-24 sm:pb-20"
+    >
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0">
+        <div class="container-page">
+          <span class="block border-t border-border" />
+        </div>
+      </div>
+
+      <div class="container-page grid gap-10 md:grid-cols-[1fr_2fr]">
+        <div>
+          <p data-testid="footer-brand" class="font-display text-2xl text-fg">
+            {PROFILE.fullName}
+          </p>
+          <p class="mt-2 font-mono text-xs text-fg-subtle">
+            {PROFILE.location.city}, {PROFILE.location.country}
+          </p>
+          <p class="mt-3 max-w-md text-sm leading-relaxed text-fg-muted">
+            {copy().ui.footer.tagline}
+          </p>
+
+          <ul data-testid="footer-direct-links" class="mt-6 flex gap-3">
+            <li>
               <a
                 href={SITE.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                class="grid h-10 w-10 place-items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-fg-muted)] transition hover:border-[var(--color-border-strong)] hover:text-[var(--color-primary)]"
+                class="grid h-11 w-11 place-items-center rounded-md border border-border text-fg-muted transition-colors hover:border-primary hover:text-primary"
               >
-                <LinkedInBrandIcon size={17} />
+                <LinkedInBrandIcon size={18} />
               </a>
+            </li>
+            <li>
               <a
                 href={SITE.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                class="grid h-10 w-10 place-items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-fg-muted)] transition hover:border-[var(--color-border-strong)] hover:text-[var(--color-primary)]"
+                class="grid h-11 w-11 place-items-center rounded-md border border-border text-fg-muted transition-colors hover:border-primary hover:text-primary"
               >
-                <GitHubBrandIcon size={17} />
+                <GitHubBrandIcon size={18} />
               </a>
+            </li>
+            <li>
               <a
                 href={`mailto:${SITE.email}`}
                 aria-label="Email"
-                class="grid h-10 w-10 place-items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-fg-muted)] transition hover:border-[var(--color-border-strong)] hover:text-[var(--color-primary)]"
+                class="grid h-11 w-11 place-items-center rounded-md border border-border text-fg-muted transition-colors hover:border-primary hover:text-primary"
               >
-                <MailBrandIcon size={17} />
+                <MailBrandIcon size={18} />
               </a>
+            </li>
+            <li>
               <a
                 href={`tel:+${SITE.whatsappNumber}`}
                 aria-label="Phone"
-                class="grid h-10 w-10 place-items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-fg-muted)] transition hover:border-[var(--color-border-strong)] hover:text-[var(--color-primary)]"
+                class="grid h-11 w-11 place-items-center rounded-md border border-border text-fg-muted transition-colors hover:border-primary hover:text-primary"
               >
-                <PhoneBrandIcon size={17} />
+                <PhoneBrandIcon size={18} />
               </a>
-            </div>
-          </div>
+            </li>
+          </ul>
+        </div>
 
-          <div class="space-y-3">
-            <h3 class="font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]">
+        <div class="grid gap-8 sm:grid-cols-2 lg:gap-12">
+          <nav aria-label={copy().ui.footer.navigationTitle}>
+            <p class="font-mono text-xs text-fg-subtle">
               {copy().ui.footer.navigationTitle}
-            </h3>
-            <ul class="space-y-1 text-sm">
+            </p>
+            <ul class="mt-3 grid grid-cols-2 gap-x-6 gap-y-1">
               <For each={FOOTER_SECTIONS}>
                 {(secId) => (
                   <li>
@@ -108,7 +121,7 @@ export const SiteFooter: Component = () => {
                         undefined,
                         locked(),
                       )}
-                      class="inline-flex min-h-[30px] items-center py-1 text-[var(--color-fg-muted)] transition hover:text-[var(--color-primary)]"
+                      class="inline-flex min-h-11 items-center text-sm text-fg-muted transition-colors hover:text-fg"
                     >
                       {copy().ui.navItems[secId]}
                     </a>
@@ -116,17 +129,17 @@ export const SiteFooter: Component = () => {
                 )}
               </For>
             </ul>
-          </div>
+          </nav>
 
-          <div class="space-y-3">
-            <h3 class="font-mono text-xs uppercase tracking-wider text-[var(--color-accent)]">
+          <nav aria-label={copy().ui.footer.resourcesTitle}>
+            <p class="font-mono text-xs text-fg-subtle">
               {copy().ui.footer.resourcesTitle}
-            </h3>
-            <ul class="space-y-1 text-sm">
+            </p>
+            <ul class="mt-3 grid grid-cols-1 gap-y-1">
               <li>
                 <a
                   href={buildProjectsIndexPath(lang(), role(), locked())}
-                  class="inline-flex min-h-[30px] items-center py-1 text-[var(--color-fg-muted)] transition hover:text-[var(--color-primary)]"
+                  class="inline-flex min-h-11 items-center text-sm text-fg-muted transition-colors hover:text-fg"
                 >
                   {copy().ui.footer.projectsIndexLabel}
                 </a>
@@ -136,7 +149,7 @@ export const SiteFooter: Component = () => {
                   <li>
                     <a
                       href={buildDetailIndexPath(lang(), collection, role(), locked())}
-                      class="inline-flex min-h-[30px] items-center py-1 text-[var(--color-fg-muted)] transition hover:text-[var(--color-primary)]"
+                      class="inline-flex min-h-11 items-center text-sm text-fg-muted transition-colors hover:text-fg"
                     >
                       {detailLabels()[collection]}
                     </a>
@@ -144,27 +157,27 @@ export const SiteFooter: Component = () => {
                 )}
               </For>
             </ul>
-          </div>
+          </nav>
         </div>
+      </div>
 
-        <div class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[var(--color-border)] pt-6 text-center text-xs text-[var(--color-fg-subtle)] lg:flex-row lg:text-left">
-          <p class="lg:shrink-0">
-            © {year} {PROFILE.shortName}. {copy().ui.footer.rights}
+      <div class="container-page mt-12 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-sm text-fg-subtle sm:flex-row sm:items-center">
+        <p class="shrink-0">
+          © {year} {PROFILE.shortName}. {copy().ui.footer.rights}
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <p class="font-mono text-xs">
+            {copy().ui.footer.builtWith} · {copy().ui.footer.updatedLabel} {BUILD_DATE}
           </p>
-          <div class="flex flex-wrap items-center justify-center gap-4 lg:justify-end">
-            <p class="font-mono">
-              {copy().ui.footer.builtWith} · {copy().ui.footer.updatedLabel} {BUILD_DATE}
-            </p>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              aria-label={copy().ui.backToTopLabel}
-              class="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-3.5 py-1.5 font-mono text-xs text-[var(--color-fg-muted)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-            >
-              <ArrowUpIcon size={13} />
-              <span>{copy().ui.backToTopLabel}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label={copy().ui.backToTopLabel}
+            class="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-border-strong px-4 font-mono text-xs text-fg-muted transition-colors hover:border-primary hover:bg-surface-raised hover:text-fg"
+          >
+            <ArrowUpIcon size={13} />
+            <span>{copy().ui.backToTopLabel}</span>
+          </button>
         </div>
       </div>
     </footer>
