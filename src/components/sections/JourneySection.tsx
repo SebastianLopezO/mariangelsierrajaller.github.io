@@ -325,8 +325,8 @@ export const JourneySection: Component = () => {
                         y1="38"
                         x2={x}
                         y2="314"
-                        stroke="#364266"
-                        stroke-opacity="0.35"
+                        stroke="var(--color-border)"
+                        stroke-opacity="0.7"
                         stroke-dasharray="3 5"
                         stroke-width="1"
                       />
@@ -334,7 +334,7 @@ export const JourneySection: Component = () => {
                         x={x}
                         y="24"
                         text-anchor="middle"
-                        fill="#A8CCF0"
+                        fill="var(--color-fg-subtle)"
                         font-size="11"
                         font-family="var(--font-mono)"
                       >
@@ -352,7 +352,7 @@ export const JourneySection: Component = () => {
                   const line = journey().lines[lineId];
                   const isLineActive = () =>
                     activeLine() === "all" || activeLine() === lineId;
-                  const lineOpacity = () => (isLineActive() ? "0.48" : "0.12");
+                  const lineOpacity = () => (isLineActive() ? "0.6" : "0.14");
                   return (
                     <g>
                       <circle cx="18" cy={y()} r="4.5" fill={line.color} />
@@ -360,7 +360,7 @@ export const JourneySection: Component = () => {
                         x="30"
                         y={y() + 4}
                         text-anchor="start"
-                        fill={isLineActive() ? "#CBE4FB" : "#6E89B8"}
+                        fill={isLineActive() ? "var(--color-fg)" : "var(--color-fg-subtle)"}
                         font-size="11"
                         font-family="var(--font-mono)"
                       >
@@ -427,7 +427,7 @@ export const JourneySection: Component = () => {
                         cx={x}
                         cy={y}
                         r={isSelected() ? 7.5 : 5.5}
-                        fill="#131622"
+                        fill="var(--color-bg)"
                         stroke={color}
                         stroke-width="3"
                       />
@@ -458,7 +458,7 @@ export const JourneySection: Component = () => {
                         width={pillW()}
                         height="22"
                         rx="6"
-                        fill="#131622"
+                        fill="var(--color-surface)"
                         stroke={color()}
                         stroke-width="1.25"
                       />
@@ -466,7 +466,7 @@ export const JourneySection: Component = () => {
                         x={pillX() + pillW() / 2}
                         y={pillY() + 14.5}
                         text-anchor="middle"
-                        fill="#F0F7FF"
+                        fill="var(--color-fg)"
                         font-size="10.5"
                         font-family="var(--font-mono)"
                       >
@@ -645,7 +645,7 @@ export const JourneySection: Component = () => {
                     : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-subtle)] opacity-60"
                 }`}
               >
-                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#5CA3FF]" />
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-chart-1" />
                 <span>{journey().focusLegend.hybrid}</span>
               </button>
               <button
@@ -654,11 +654,11 @@ export const JourneySection: Component = () => {
                 onClick={() => setShowAdmin((v) => !v)}
                 class={`inline-flex min-h-[34px] items-center gap-2 rounded-full border px-3 py-1 transition ${
                   showAdmin()
-                    ? "border-[#5CE6A0]/60 bg-[var(--color-surface-raised)] text-[var(--color-fg)]"
-                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-subtle)] opacity-60"
+                    ? "border-chart-2 bg-surface-raised text-fg"
+                    : "border-border bg-surface text-fg-subtle opacity-60"
                 }`}
               >
-                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#5CE6A0]" />
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-chart-2" />
                 <span>{journey().focusLegend.admin}</span>
               </button>
               <button
@@ -667,11 +667,11 @@ export const JourneySection: Component = () => {
                 onClick={() => setShowTech((v) => !v)}
                 class={`inline-flex min-h-[34px] items-center gap-2 rounded-full border px-3 py-1 transition ${
                   showTech()
-                    ? "border-[#67C6F5]/60 bg-[var(--color-surface-raised)] text-[var(--color-fg)]"
-                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg-subtle)] opacity-60"
+                    ? "border-chart-3 bg-surface-raised text-fg"
+                    : "border-border bg-surface text-fg-subtle opacity-60"
                 }`}
               >
-                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#67C6F5]" />
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-chart-3" />
                 <span>{journey().focusLegend.tech}</span>
               </button>
             </div>
@@ -679,12 +679,12 @@ export const JourneySection: Component = () => {
             <div class="space-y-2.5 pt-3">
               <For each={journey().focusAxes}>
                 {(ax) => (
-                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-xs">
-                    <span class="font-medium text-[var(--color-fg)]">{ax.axis}</span>
+                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs">
+                    <span class="font-medium text-fg">{ax.axis}</span>
                     <div class="flex shrink-0 gap-3 font-mono">
-                      <span class="text-[#5CE6A0]">{ax.admin}%</span>
-                      <span class="text-[#67C6F5]">{ax.tech}%</span>
-                      <span class="text-[#5CA3FF]">{ax.hybrid}%</span>
+                      <span class="text-chart-2">{ax.admin}%</span>
+                      <span class="text-chart-3">{ax.tech}%</span>
+                      <span class="text-chart-1">{ax.hybrid}%</span>
                     </div>
                   </div>
                 )}
@@ -704,7 +704,7 @@ export const JourneySection: Component = () => {
                       94,
                     )}
                     fill="none"
-                    stroke="#364266"
+                    stroke="var(--color-border)"
                     stroke-width="1"
                   />
                 )}
@@ -737,7 +737,7 @@ export const JourneySection: Component = () => {
                         y1="185"
                         x2={outer().x}
                         y2={outer().y}
-                        stroke="#364266"
+                        stroke="var(--color-border)"
                         stroke-width="1"
                       />
                       <text
@@ -745,7 +745,7 @@ export const JourneySection: Component = () => {
                         y={baseY()}
                         text-anchor={anchor()}
                         dominant-baseline="middle"
-                        fill="#CBE4FB"
+                        fill="var(--color-fg-muted)"
                         font-size="10.5"
                         font-family="var(--font-mono)"
                       >
@@ -770,8 +770,8 @@ export const JourneySection: Component = () => {
                     185,
                     94,
                   )}
-                  fill="rgba(92, 230, 160, 0.16)"
-                  stroke="#5CE6A0"
+                  fill="color-mix(in oklch, var(--color-chart-2) 18%, transparent)"
+                  stroke="var(--color-chart-2)"
                   stroke-width="2"
                 />
               </Show>
@@ -783,8 +783,8 @@ export const JourneySection: Component = () => {
                     185,
                     94,
                   )}
-                  fill="rgba(103, 198, 245, 0.16)"
-                  stroke="#67C6F5"
+                  fill="color-mix(in oklch, var(--color-chart-3) 18%, transparent)"
+                  stroke="var(--color-chart-3)"
                   stroke-width="2"
                 />
               </Show>
@@ -796,8 +796,8 @@ export const JourneySection: Component = () => {
                     185,
                     94,
                   )}
-                  fill="rgba(92, 163, 255, 0.24)"
-                  stroke="#5CA3FF"
+                  fill="color-mix(in oklch, var(--color-chart-1) 24%, transparent)"
+                  stroke="var(--color-chart-1)"
                   stroke-width="2.5"
                 />
               </Show>
@@ -812,16 +812,16 @@ export const JourneySection: Component = () => {
           id="journey-panel-horizon"
           role="tabpanel"
           aria-labelledby="journey-tab-horizon"
-          class="space-y-6 rounded-3xl border border-[var(--color-border)] bg-[var(--color-bg)]/90 p-5 sm:p-7"
+          class="space-y-6 rounded-3xl border border-border bg-bg p-5 sm:p-7"
         >
-          <p class="text-sm text-[var(--color-fg-muted)]">
+          <p class="text-sm text-fg-muted">
             {journey().tabs.horizon.description}
           </p>
 
           <div class="grid gap-5 md:grid-cols-2">
             <For each={journey().horizonMilestones}>
               {(milestone) => (
-                <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover-glow">
+                <article class="record-card rounded-2xl border border-border bg-surface p-5">
                   <span class="font-mono text-xs text-[var(--color-accent)]">
                     {milestone.period}
                   </span>
