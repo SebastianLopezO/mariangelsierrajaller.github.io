@@ -2,6 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { prerenderRoutes } from "@/lib/paths";
+import {
+  EDUCATION_ART,
+  EXPERIENCE_ART,
+  PROJECT_ART,
+  SERVICE_ART,
+  SKILL_ART,
+} from "@/content/shared/art";
 
 const rootDir = path.resolve(__dirname, "../..");
 const distDir = path.resolve(rootDir, "dist");
@@ -80,5 +87,39 @@ describe("dist production build artifacts", () => {
     ]) {
       expect(fs.existsSync(path.resolve(distDir, "images", variant))).toBe(true);
     }
+  });
+
+  it("contains generated PWA icons, bespoke domain SVG illustrations, and Aburra Valley SVG layers", () => {
+    for (const iconFile of [
+      "icon.svg",
+      "favicon.ico",
+      "favicon-96x96.png",
+      "apple-touch-icon.png",
+      "icon-192.png",
+      "icon-512.png",
+      "icon-maskable-192.png",
+      "icon-maskable-512.png",
+      "site.webmanifest",
+    ]) {
+      expect(fs.existsSync(path.resolve(distDir, iconFile))).toBe(true);
+    }
+
+    const allArtFiles = [
+      ...Object.values(PROJECT_ART),
+      ...Object.values(SERVICE_ART),
+      ...Object.values(SKILL_ART),
+      ...Object.values(EXPERIENCE_ART),
+      ...Object.values(EDUCATION_ART),
+    ];
+    expect(allArtFiles.length).toBe(25);
+    for (const art of allArtFiles) {
+      const full = path.resolve(distDir, art.file.replace(/^\//, ""));
+      expect(fs.existsSync(full)).toBe(true);
+      expect(fs.statSync(full).size).toBeGreaterThan(200);
+    }
+
+    const valleyDir = path.resolve(distDir, "illustrations", "valley");
+    const valleySvgs = fs.readdirSync(valleyDir).filter((f) => f.endsWith(".svg"));
+    expect(valleySvgs.length).toBe(27);
   });
 });

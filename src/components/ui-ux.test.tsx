@@ -360,5 +360,50 @@ describe("UX/UI visual layout, overlap, menu, and language integrity", () => {
     const footer = container.querySelector("footer");
     expect(footer?.className).toContain("pb-24");
     expect(footer?.textContent).not.toMatch(/2026\s+2026/);
+
+    // Verify Contact copy-email button and Gmail/Outlook webmail dispatch controls render cleanly
+    expect(container.querySelector('[data-testid="contact-copy-email"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="contact-submit-gmail"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="contact-submit-outlook"]')).not.toBeNull();
+  });
+
+  it("renders interactive HeroValley Metrocable cabins, 3D Skills Ring controls, and LayeredDiagram case studies", () => {
+    const { container } = render(() => (
+      <IslandShell part="section:hero" lang="es" role="general" pathname="/es">
+        <HeroSection />
+        <SkillsSection />
+        <ProjectDetailView projectId="netsuiteEtlPipeline" />
+      </IslandShell>
+    ));
+
+    // HeroValley renders 6 interactive project cabins linking to project case studies
+    const cabins = container.querySelectorAll("#hero a.cabin");
+    expect(cabins.length).toBe(6);
+    for (const cabin of cabins) {
+      expect(cabin.getAttribute("href")).toContain("/es/projects/");
+    }
+
+    // 3D Skills Ring gallery rotates cleanly via Next/Previous and toggles Pause/Play
+    const counter = container.querySelector('[data-testid="skills-counter"]');
+    expect(counter?.textContent).toContain("01 / 06");
+
+    const nextBtn = container.querySelector('[data-testid="skills-next"]') as HTMLButtonElement;
+    const prevBtn = container.querySelector('[data-testid="skills-previous"]') as HTMLButtonElement;
+    const pauseBtn = container.querySelector(
+      '[data-testid="skills-pause-toggle"]',
+    ) as HTMLButtonElement;
+
+    fireEvent.click(nextBtn);
+    expect(counter?.textContent).toContain("02 / 06");
+    fireEvent.click(prevBtn);
+    expect(counter?.textContent).toContain("01 / 06");
+
+    const beforeLabel = pauseBtn.getAttribute("aria-label");
+    fireEvent.click(pauseBtn);
+    expect(pauseBtn.getAttribute("aria-label")).not.toBe(beforeLabel);
+
+    // Case study renders LayeredDiagram architecture block
+    const diagrams = container.querySelectorAll('[data-testid="layered-diagram"]');
+    expect(diagrams.length).toBeGreaterThanOrEqual(1);
   });
 });
