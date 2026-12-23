@@ -30,7 +30,12 @@ describe("SEO head and JSON-LD builders", () => {
 
     const graph = parseGraph(enTechHead.jsonLd);
     expect(graph.some((node) => node["@type"] === "ProfilePage")).toBe(true);
-    expect(graph.some((node) => node["@type"] === "Person")).toBe(true);
+    const person = graph.find((node) => node["@type"] === "Person");
+    expect(person).toBeDefined();
+    expect(Array.isArray(person?.knowsAbout)).toBe(true);
+    expect((person?.knowsAbout as string[]).length).toBeGreaterThanOrEqual(6);
+    expect(Array.isArray(person?.hasCredential)).toBe(true);
+    expect((person?.hasCredential as unknown[]).length).toBeGreaterThanOrEqual(3);
     expect(graph.some((node) => node["@type"] === "WebSite")).toBe(true);
     expect(graph.some((node) => node["@type"] === "BreadcrumbList")).toBe(true);
   });

@@ -43,6 +43,45 @@ export function buildPersonNode(lang: Lang, jobTitle: readonly string[], descrip
       "@type": "Organization",
       name: "Asociación para la Enseñanza — ASPAEN",
     },
+    knowsAbout: [
+      "Oracle NetSuite ERP",
+      "Power BI & DAX Analytics",
+      "SQL & Python ETL Automation",
+      "Financial Analysis & Treasury Governance",
+      "Procurement & Multi-Site Inventory Control",
+      "Systems Engineering",
+      "Industrial Engineering",
+      "Biomedical Engineering",
+    ],
+    hasCredential: [
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "B.Eng. Systems Engineering",
+        credentialCategory: "degree",
+        recognizedBy: {
+          "@type": "EducationalOrganization",
+          name: "Fundación Universidad San José",
+        },
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "B.Eng. Industrial Engineering",
+        credentialCategory: "degree",
+        recognizedBy: {
+          "@type": "EducationalOrganization",
+          name: "Fundación Universidad San José",
+        },
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "B.Eng. Biomedical Engineering",
+        credentialCategory: "degree",
+        recognizedBy: {
+          "@type": "EducationalOrganization",
+          name: "Institución Universitaria ITM",
+        },
+      },
+    ],
     sameAs: [PROFILE.socials.linkedin, PROFILE.socials.github],
   };
 }
