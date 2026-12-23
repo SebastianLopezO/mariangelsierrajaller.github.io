@@ -1,5 +1,6 @@
 import { onCleanup, onMount, type Component } from "solid-js";
 import { useLanguage } from "@/context/language";
+import { keepAnchorsInPlace } from "@/lib/anchors";
 import { countUpFigures } from "@/lib/count-up";
 
 const DIRECTION_PX = 6;
@@ -19,6 +20,11 @@ export const BootIsland: Component = () => {
     root.dataset.hydrated = "true";
 
     const stopCountUp = countUpFigures();
+    const fontsReady =
+      typeof document.fonts !== "undefined" && document.fonts?.ready
+        ? document.fonts.ready
+        : Promise.resolve();
+    const stopAnchors = keepAnchorsInPlace(fontsReady);
 
     let lastY = window.scrollY;
     const onScroll = () => {
@@ -123,6 +129,7 @@ export const BootIsland: Component = () => {
 
     onCleanup(() => {
       stopCountUp();
+      stopAnchors();
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("pointerover", onPointerOver);
       document.removeEventListener("focusin", onFocusIn);
