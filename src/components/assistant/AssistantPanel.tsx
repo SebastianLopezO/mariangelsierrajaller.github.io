@@ -131,14 +131,14 @@ export const AssistantPanel: Component<AssistantPanelProps> = (props) => {
       <div
         aria-hidden="true"
         onClick={() => props.onClose()}
-        class="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]"
+        class="fixed inset-0 z-40 bg-bg/75 backdrop-blur-[2px]"
       />
       <aside
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={kb().title}
-        class="fixed right-4 bottom-20 z-50 flex max-h-[min(78vh,calc(100dvh-6.5rem))] w-[min(92vw,420px)] flex-col overflow-hidden rounded-3xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] shadow-2xl"
+        class="appear fixed right-4 bottom-20 z-50 flex max-h-[min(78vh,calc(100dvh-6.5rem))] w-[min(92vw,420px)] flex-col overflow-hidden rounded-3xl border border-border-strong bg-surface shadow-glow"
       >
         <div class="flex items-start justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-3.5 sm:px-5 sm:py-4">
           <div class="flex min-w-0 items-start gap-3">

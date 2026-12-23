@@ -41,13 +41,15 @@ export const AssistantLauncher: Component = () => {
       <button
         ref={launcherRef}
         type="button"
+        data-testid="assistant-launcher"
         onClick={() => setOpen((v) => !v)}
+        aria-haspopup="dialog"
         aria-expanded={open()}
         aria-label={kb().launcherAriaLabel}
-        class="fixed right-20 bottom-5 z-40 inline-flex h-12 items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 text-xs font-semibold text-[var(--color-fg)] shadow-lg transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+        title={kb().launcherAriaLabel}
+        class="floating-action fixed right-16 bottom-3 z-40 grid h-11 w-11 place-items-center rounded-full border border-border-strong bg-surface text-fg shadow-glow hover:scale-105 hover:border-primary hover:bg-surface-raised md:right-20 md:bottom-5 md:h-12 md:w-12"
       >
-        <BotIcon size={18} class="text-[var(--color-primary)]" />
-        <span class="hidden sm:inline">{kb().launcherLabel}</span>
+        <BotIcon size={20} />
       </button>
 
       <Show when={open()}>

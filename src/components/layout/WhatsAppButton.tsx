@@ -19,9 +19,10 @@ export const WhatsAppButton: Component = () => {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={copy().ui.whatsappFloatLabel}
-      class="fixed right-5 bottom-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-whatsapp)] text-[var(--color-on-whatsapp)] shadow-lg transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
+      title={copy().ui.whatsappFloatLabel}
+      class="floating-action fixed right-3 bottom-3 z-40 grid h-11 w-11 place-items-center rounded-full bg-primary text-on-primary shadow-glow hover:scale-105 hover:bg-primary-hover md:right-5 md:bottom-5 md:h-12 md:w-12"
     >
-      <WhatsAppBrandIcon size={22} />
+      <WhatsAppBrandIcon size={20} />
     </a>
   );
 };
